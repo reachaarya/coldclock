@@ -303,7 +303,6 @@ html.lite .site-header { background: var(--night-glass-solid); backdrop-filter: 
   html:not(.lite) .rise > *:nth-child(4) { animation-delay: 180ms; }
   html:not(.lite) .rise > *:nth-child(n+5) { animation-delay: 240ms; }
   html:not(.lite) .night-panel::before { animation: glow-in 1200ms var(--ease-calm) both, glow-drift 4.5s var(--ease-calm) 1200ms 1 both; }
-  html:not(.lite) .dock { animation: dock-in 500ms var(--ease-out) 300ms both; }
 
   /* blocks below the night fade up once when they reach the screen */
   .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }

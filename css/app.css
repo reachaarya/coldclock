@@ -18,7 +18,9 @@
 .progress-text { margin-top: var(--sp-3); color: var(--night-text-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
 .progress-text b { color: var(--night-text); font-weight: 600; }
 
-.setup { max-width: 44rem; padding-bottom: 120px; }
+.setup { max-width: 44rem; padding-bottom: var(--sp-6); }
+/* the dock closes the form in normal flow, so it never covers a question */
+.setup .dock { position: static; transform: none; width: 100%; max-width: none; margin-top: var(--sp-3); }
 .setup form { counter-reset: q; display: grid; gap: var(--sp-3); }
 .setup-q {
   counter-increment: q; position: relative;
@@ -64,20 +66,35 @@
 .cd-alert .icon { color: var(--amber); margin-top: 2px; }
 .cd-alert b { color: var(--night-text); }
 
-/* the lit window: leave-by card */
+/* the lit window: leave-by card. Its colors follow the level:
+   calm/watch = cream window + navy button, warning = cream + orange button,
+   act now = the whole window turns deep red with a cream button (the one loud thing on the page). */
 .leave-card {
+  --lc-bg: var(--surface); --lc-fg: var(--ink); --lc-sub: var(--text-2); --lc-title: var(--ink);
+  --lc-btn-bg: var(--brand); --lc-btn-fg: #fff;
   position: relative; border-radius: var(--r-lg); padding: var(--sp-5);
-  background: var(--surface); color: var(--ink);
+  background: var(--lc-bg); color: var(--lc-fg);
   box-shadow: var(--shadow-lift), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 80px -10px var(--glow-window);
+  transition: background-color var(--dur-slow) var(--ease-standard), color var(--dur-slow) var(--ease-standard);
 }
 @media (min-width: 600px) { .leave-card { padding: var(--sp-6); } }
-.leave-card .lc-kicker { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); color: var(--text-2); font-size: var(--fs-sm); }
-.leave-card .lc-title { margin-top: var(--sp-3); font-size: clamp(1.9rem, 5.5vw, 2.3rem); font-weight: 400; letter-spacing: -0.035em; line-height: 1.05; color: var(--act-text); text-wrap: balance; font-variant-numeric: tabular-nums; }
-.leave-card p { margin: var(--sp-3) 0 var(--sp-5); color: var(--text-2); }
-.leave-card .btn { width: 100%; }
-.lvl-calm .leave-card .lc-title { color: var(--ink); }
-.lvl-watch .leave-card .lc-title { color: var(--watch-text); }
-.lvl-warn .leave-card .lc-title { color: var(--warn-text); }
+.leave-card .lc-kicker { display: flex; align-items: center; gap: var(--sp-2); color: var(--lc-sub); font-size: var(--fs-sm); font-weight: 500; }
+.leave-card .lc-kicker .icon { width: 18px; height: 18px; }
+.leave-card .lc-title { margin-top: var(--sp-3); font-size: clamp(1.9rem, 5.5vw, 2.3rem); font-weight: 400; letter-spacing: -0.035em; line-height: 1.05; color: var(--lc-title); font-variant-numeric: tabular-nums; text-wrap: balance; }
+.leave-card p { margin: var(--sp-3) 0 var(--sp-5); color: var(--lc-sub); }
+.leave-card .btn { width: 100%; --btn-bg: var(--lc-btn-bg); --btn-fg: var(--lc-btn-fg); --btn-edge: var(--lc-btn-bg); font-weight: 600; }
+.lvl-watch .leave-card { --lc-title: var(--watch-text); }
+.lvl-warn .leave-card { --lc-title: var(--warn-text); --lc-btn-bg: var(--warn); }
+.lvl-act .leave-card {
+  --lc-bg: var(--act); --lc-fg: #FFF4EF; --lc-sub: #F6D3CB; --lc-title: #FFFDF8;
+  --lc-btn-bg: #FFFDF8; --lc-btn-fg: var(--act);
+  box-shadow: var(--shadow-lift), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 90px -6px rgba(214, 60, 40, 0.45);
+}
+.lvl-act .leave-card .lc-title { font-weight: 500; }
+@media (hover: hover) {
+  .leave-card .btn:hover { filter: brightness(1.08); }
+  .lvl-act .leave-card .btn:hover { --btn-bg: #fff; }
+}
 
 /* ---------- dashboard body ---------- */
 .dash { display: flex; flex-direction: column; gap: var(--sp-4); }
@@ -101,30 +118,46 @@
 .lines-table td { text-align: right; font-weight: 500; }
 .cd-why { margin-top: var(--sp-3); color: var(--muted); font-size: var(--fs-sm); }
 
-/* ---------- the plan ---------- */
-.plan-group + .plan-group { margin-top: var(--sp-5); }
-.plan-when { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-2); font-weight: 600; font-variant-numeric: tabular-nums; }
-.plan-when .rel { color: var(--muted); font-weight: 400; font-size: var(--fs-sm); }
-.plan-list { list-style: none; padding: 0; display: grid; gap: var(--sp-2); }
-.plan-item {
-  --edge: transparent;
-  position: relative; display: grid; grid-template-columns: 28px 1fr; gap: var(--sp-3);
-  padding: var(--sp-4); border-radius: var(--r-md); background: var(--bg);
-  box-shadow: inset 4px 0 0 var(--edge); max-width: none;
-  transition: background-color var(--dur-base) var(--ease-standard);
+/* ---------- the plan: a timeline ----------
+   The plan is a real sequence in time, so it is drawn as one: a rail with a node per time.
+   "Right now" is lit (amber node, warm band). Urgent items carry an icon + the word "Urgent",
+   not a colored box, so the column stays calm and readable. */
+.timeline { list-style: none; padding: 0; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 2px; background: var(--hairline); border-radius: 1px; }
+.tl-group { position: relative; padding-left: 40px; max-width: none; }
+.tl-group + .tl-group { margin-top: var(--sp-5); }
+.tl-group::before {
+  content: ""; position: absolute; left: 4px; top: 6px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--border-strong);
 }
-.plan-item.danger { --edge: var(--act); background: var(--act-tint); }
-.plan-item.warn { --edge: var(--warn); }
-.plan-item.watch { --edge: var(--watch); }
-.plan-item input { appearance: none; width: 26px; height: 26px; margin-top: 1px; border: 2px solid var(--border-strong); border-radius: 8px; background: var(--surface); cursor: pointer; display: grid; place-items: center; transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out); }
-.plan-item input::after { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) scale(0); transition: transform 200ms var(--ease-out); }
+.tl-group.is-now::before { background: var(--amber); border-color: #C98A2E; box-shadow: 0 0 0 5px rgba(246, 194, 122, 0.3); }
+.tl-when { display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; font-weight: 600; font-size: 1.06rem; font-variant-numeric: tabular-nums; }
+.tl-when .rel { color: var(--muted); font-weight: 400; font-size: var(--fs-sm); }
+.tl-group.is-now .plan-list { background: var(--band-warm); border-radius: var(--r-md); padding: 4px var(--sp-4); margin-top: var(--sp-2); }
+.plan-list { list-style: none; padding: 0; margin-top: 4px; }
+.plan-item {
+  display: grid; grid-template-columns: 26px 1fr; gap: var(--sp-3);
+  padding: var(--sp-4) 0; max-width: none;
+}
+.plan-item + .plan-item { border-top: 1px solid var(--hairline); }
+.tl-group.is-now .plan-item + .plan-item { border-top-color: #EEDFC6; }
+.plan-item input { appearance: none; width: 26px; height: 26px; margin-top: 1px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--surface); cursor: pointer; display: grid; place-items: center; transition: background-color var(--dur-quick) var(--ease-out), border-color var(--dur-quick) var(--ease-out); }
+.plan-item input::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) scale(0); transition: transform 200ms var(--ease-out); }
 .plan-item input:checked { background: var(--calm); border-color: var(--calm); }
 .plan-item input:checked::after { transform: rotate(45deg) scale(1); }
-.plan-item label { cursor: pointer; }
-.plan-item .lead { font-weight: 600; }
-.plan-item:has(input:checked) { background: var(--sunken); --edge: transparent; }
-.plan-item:has(input:checked) label { color: var(--muted); }
+.plan-item label { cursor: pointer; color: var(--text-2); }
+.plan-item .lead { color: var(--ink); font-weight: 600; }
+.plan-item.danger .lead { color: var(--act-text); }
+.plan-item.warn .lead { color: var(--warn-text); }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; vertical-align: 2px; margin-right: 6px;
+  padding: 1px 8px 1px 6px; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; line-height: 1.5;
+}
+.tag .icon { width: 13px; height: 13px; stroke-width: 2.4; }
+.tag.urgent { background: var(--act); color: #fff; }
+.plan-item:has(input:checked) label, .plan-item:has(input:checked) .lead { color: var(--muted); }
 .plan-item:has(input:checked) .lead { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.plan-item:has(input:checked) .tag { background: var(--sunken); color: var(--muted); }
 
 /* ---------- chart ---------- */
 .chart-figure svg { width: 100%; height: auto; overflow: visible; font-family: var(--font); }
@@ -185,6 +218,8 @@
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.lite) .leave-card { animation: rise 600ms var(--ease-out) 240ms both; }
+  /* act now: the red window glows up once, then holds still (no loop) */
+  html:not(.lite) .lvl-act .leave-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 0 rgba(255, 120, 90, 0.55); animation: act-glow 1400ms var(--ease-out) 700ms 1 both; }
   html:not(.lite) .overlap > * { animation: rise 600ms var(--ease-out) 300ms both; }
   html:not(.lite) .overlap > *:nth-child(2) { animation-delay: 360ms; }
   /* countdown: only the digit group that changed crossfades */
@@ -196,4 +231,5 @@
   .js [data-draw].is-in .chart .indoor, .js [data-draw].is-in .chart .band { opacity: 1; transition: opacity var(--dur-slow) var(--ease-out) 700ms; }
   .js [data-draw].is-in .chart .mark, .js [data-draw].is-in .chart .mark-l { opacity: 1; transition: opacity var(--dur-base) var(--ease-out) 1000ms; }
 }
+@keyframes act-glow { from { box-shadow: 0 0 0 0 rgba(255, 120, 90, 0.55); } to { box-shadow: 0 0 0 18px rgba(255, 120, 90, 0); } }
 @keyframes digit { from { opacity: 0; transform: translateY(-0.12em); } to { opacity: 1; transform: none; } }

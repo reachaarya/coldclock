@@ -43,10 +43,10 @@
       </div>
 
       <section class="leave-card" aria-labelledby="lc">
-        <p class="lc-kicker"><span id="s-msg">Your home is getting cold.</span></p>
+        <p class="lc-kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span id="s-msg">Your home is getting cold.</span></p>
         <h2 class="lc-title" id="lc">Leave by 6:26 PM</h2>
         <p>Go to family or friends with power, or a warming center. Go early, before the roads and your home get worse.</p>
-        <a class="btn btn-danger btn-lg" href="tel:211">Call 2-1-1 for a warm place</a>
+        <a class="btn btn-lg" href="tel:211">Call 2-1-1 for a warm place</a>
       </section>
     </div>
     <div class="roofs" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path fill="currentColor" d="M0 90V62l60-28 60 28v-8h40V40l70-30 70 30v22h30l50-24 50 24h40V48l80-34 80 34v14h30l46-20 46 20h50V44l64-28 64 28v18h28l56-26 56 26h40V50l70-30 70 30v12h26l52-22 52 22V90z"/></svg></div>
@@ -157,10 +157,11 @@
       <section class="card reveal dash-plan" aria-labelledby="h-plan">
         <h2 class="dash-title big" id="h-plan">Your plan</h2>
 
-        <div class="plan-group">
-          <p class="plan-when">Right now</p>
-          <ul class="plan-list">
-            <li class="plan-item danger"><input type="checkbox" id="p1"><label for="p1"><span class="lead">Carbon monoxide kills.</span> Never run a car in a garage, even with the door open. Never use a grill, camp stove or gas oven to heat your home. Keep a generator at least 20 feet from windows and doors. Headache, dizziness or nausea? Get everyone outside and call 911.</label></li>
+        <ol class="timeline">
+          <li class="tl-group is-now">
+            <p class="tl-when">Right now</p>
+            <ul class="plan-list">
+            <li class="plan-item danger"><input type="checkbox" id="p1"><label for="p1"><span class="tag urgent"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Urgent</span><span class="lead">Carbon monoxide kills.</span> Never run a car in a garage, even with the door open. Never use a grill, camp stove or gas oven to heat your home. Keep a generator at least 20 feet from windows and doors. Headache, dizziness or nausea? Get everyone outside and call 911.</label></li>
             <li class="plan-item watch"><input type="checkbox" id="p2"><label for="p2"><span class="lead">It will drop below freezing outside.</span> Let faucets drip and open the cabinet doors under sinks so pipes don't burst.</label></li>
             <li class="plan-item watch"><input type="checkbox" id="p3"><label for="p3"><span class="lead">Keep the fridge closed.</span> Unopened insulin can be kept at room temperature (59–86°F) for up to 28 days. Never use insulin that has frozen.</label></li>
             <li class="plan-item"><input type="checkbox" id="p4" checked><label for="p4"><span class="lead">Make sure your carbon monoxide alarm has working batteries.</span></label></li>
@@ -168,29 +169,27 @@
             <li class="plan-item"><input type="checkbox" id="p6"><label for="p6"><span class="lead">Wear layers, a hat and socks, even indoors.</span> Use blankets and sleeping bags. Eat and drink: food helps your body make heat.</label></li>
             <li class="plan-item"><input type="checkbox" id="p7"><label for="p7"><span class="lead">Charge phones and power banks while you can.</span> Lower screen brightness to save battery.</label></li>
           </ul>
-        </div>
-
-        <div class="plan-group">
-          <p class="plan-when">By 6:10 PM <span class="rel">in about 2 h</span></p>
-          <ul class="plan-list">
+          </li>
+          <li class="tl-group">
+            <p class="tl-when">By 6:10 PM <span class="rel">in about 2 h</span></p>
+            <ul class="plan-list">
             <li class="plan-item"><input type="checkbox" id="p8"><label for="p8"><span class="lead">The fridge has been off about 4 hours.</span> Throw away meat, milk and leftovers from it. A full freezer stays safe about 48 hours (24 if half full).</label></li>
           </ul>
-        </div>
-
-        <div class="plan-group">
-          <p class="plan-when">By 6:26 PM <span class="rel">in about 2 h 20 min</span></p>
-          <ul class="plan-list">
-            <li class="plan-item danger"><input type="checkbox" id="p9"><label for="p9"><span class="lead">Leave for a warm place:</span> family or friends with power, or a warming center (call 2-1-1). Go early, before the roads and your home get worse.</label></li>
+          </li>
+          <li class="tl-group">
+            <p class="tl-when">By 6:26 PM <span class="rel">in about 2 h 20 min</span></p>
+            <ul class="plan-list">
+            <li class="plan-item danger"><input type="checkbox" id="p9"><label for="p9"><span class="tag urgent"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Urgent</span><span class="lead">Leave for a warm place:</span> family or friends with power, or a warming center (call 2-1-1). Go early, before the roads and your home get worse.</label></li>
           </ul>
-        </div>
-
-        <div class="plan-group">
-          <p class="plan-when">Later <span class="rel">if you're still home</span></p>
-          <ul class="plan-list">
+          </li>
+          <li class="tl-group">
+            <p class="tl-when">Later <span class="rel">if you're still home</span></p>
+            <ul class="plan-list">
             <li class="plan-item warn"><input type="checkbox" id="p10"><label for="p10"><span class="lead">Wed 1:01 PM: below 50°F inside.</span> Watch for hypothermia: shivering, confusion, slurred speech, very sleepy. Don't let anyone sleep alone in the cold.</label></li>
-            <li class="plan-item danger"><input type="checkbox" id="p11"><label for="p11"><span class="lead">Thu 5:01 AM: below 40°F inside, severe danger.</span> Go somewhere warm now. Call 911 if anyone is confused, very sleepy, or has stopped shivering.</label></li>
+            <li class="plan-item danger"><input type="checkbox" id="p11"><label for="p11"><span class="tag urgent"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Urgent</span><span class="lead">Thu 5:01 AM: below 40°F inside, severe danger.</span> Go somewhere warm now. Call 911 if anyone is confused, very sleepy, or has stopped shivering.</label></li>
           </ul>
-        </div>
+          </li>
+        </ol>
       </section>
 
     </div>

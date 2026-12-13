@@ -319,10 +319,10 @@ Rules: every text color meets WCAG AA on its background (ratios in the report). 
 - **Buttons:** 48px pills. Primary = navy on light pages. Amber = only on the night hero. Danger = act red, only for the leave-now action. Secondary = outline. Press scales to .97; hover effects only on devices that hover.
 - **Inputs:** 52px, radius 12, 1.5px `--border-strong` edge. Error: act-red edge + icon + message, `aria-invalid="true"`.
 - **Chips, segmented control (sliding thumb), choice rows (radio/checkbox cards), stepper** for the setup questions.
-- **Setup dock:** the main action ("Start my countdown", amber) sits in a floating night pill at the bottom of the screen.
+- **Setup dock:** the main action ("Start my countdown", amber) sits in a night pill that closes the form. It is in normal page flow, so it never covers a question.
 - **Countdown:** in the dashboard's night panel: label, big 300-weight number, clock time, range, inside temp, weather alert. The 64 / 50 / 40°F times sit in a small table above the chart.
-- **Leave-by card:** cream "lit window" card on the night, title in the level's text color, one danger button (call 2-1-1).
-- **Plan item:** 4px inset left edge by level, tinted for danger, checkbox to tick off (strikes through the lead).
+- **Leave-by card:** the lit window. Calm/Watch: cream card, navy button. Warning: cream card, orange button. Act now: the card turns solid deep red (#8C1C1C) with cream text and a cream button with red text, and glows once when it appears.
+- **Plan:** a timeline (rail + one node per time). "Right now" has an amber node and a warm band; later times have hollow nodes. Items are rows split by hairlines, with a round checkbox (ticking strikes through the lead). Life-safety items get an "Urgent" tag (icon + word) and a red lead, not a colored box.
 - **Help band:** night gradient rounded panel at the bottom of the dashboard with 2-1-1 and 911.
 - **Source tag:** small inline link `[DSHS 2021]`, opens in a new tab.
 
