@@ -46,3 +46,9 @@
   .card-sec.co { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   a { color: inherit; text-decoration: none; }
 }
+
+/* screen-only intro on the night panel */
+.card-intro { max-width: 8.5in; }
+.night-check { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: var(--night-text-2); cursor: pointer; }
+.night-check input { width: 22px; height: 22px; accent-color: var(--amber); }
+@media print { .night-panel, .dock, .mock-switch { display: none !important; } .overlap { margin: 0; } }

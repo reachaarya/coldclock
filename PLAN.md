@@ -294,7 +294,7 @@ Line-height: 1.55 body, 1.12 headings, 0.92 countdown.
 ### 6.5 Spacing and layout
 - Spacing scale (use only these): 4, 8, 12, 16, 24, 32, 48, 64, 96 px → `--sp-1` … `--sp-9`.
 - App content: `max-width: 1040px`, side padding 16px.
-- Desktop app (≥ 1024px): two columns, left 7/12 sticky (countdown, chart), right 5/12 (leave-by, plan, tools). On phones the leave-by card and plan come before the chart.
+- Desktop app (≥ 1024px): countdown + leave-by in the night panel; below it two columns, left 7/12 (chart, tools), right 5/12 (plan). On phones the plan comes right after the night panel, then the chart.
 - Landing container: `max-width: 1200px`.
 - Tap targets ≥ 44×44px; buttons 48px pills; inputs 52px tall.
 
@@ -313,14 +313,15 @@ Rules: every text color meets WCAG AA on its background (ratios in the report). 
 
 ### 6.7 Components (`css/components.css`, `css/app.css`, `css/landing.css`)
 - **Landing header:** a floating dark-glass pill (60px, 12px from the top, 20px at ≥ 768px), blur 14px. It turns solid `#11162A` once scrolled, with `prefers-reduced-transparency`, or in battery saver (`html.lite`). Wordmark left, three links in the middle at ≥ 900px, language pill + amber "Open the app" on the right.
-- **App header:** opaque 56px sandstone bar (wordmark, "Edit my info" pill, language pill) with the 44px status strip under it, sticky together.
+- **App pages use the same pill header** (one component everywhere). On the dashboard it carries the status chip (icon + Calm / Watch / Warning / Act now), so the level stays visible while you scroll. `role="status"`, `role="alert"` once when it changes to act now.
+- **Night panel on every page:** landing hero, setup (title + 7-step progress that fills amber), dashboard (the countdown in cream on the night, the "Leave by" card as the warm lit window), safety card (print controls). Content below overlaps its bottom edge. Moving between pages uses a View Transition: the header pill stays put and the night panel morphs.
 - **Language pill:** globe icon + the other language's name in that language ("Español" / "English").
 - **Buttons:** 48px pills. Primary = navy on light pages. Amber = only on the night hero. Danger = act red, only for the leave-now action. Secondary = outline. Press scales to .97; hover effects only on devices that hover.
 - **Inputs:** 52px, radius 12, 1.5px `--border-strong` edge. Error: act-red edge + icon + message, `aria-invalid="true"`.
 - **Chips, segmented control (sliding thumb), choice rows (radio/checkbox cards), stepper** for the setup questions.
-- **Status strip:** tint + text-safe color for calm and watch; solid fill + white text for warning and act now. 4px left bar. Icon + level word first, one sentence after. `role="status"`, `role="alert"` once when it changes to act now.
-- **Countdown card:** label, big number (ink), range, clock time, inside temp, a small table of the 50°F and 40°F times, and why 64°F.
-- **Leave-by card:** act tint with a thin act-red edge. The one tinted card on the dashboard.
+- **Setup dock:** the main action ("Start my countdown", amber) sits in a floating night pill at the bottom of the screen.
+- **Countdown:** in the dashboard's night panel: label, big 300-weight number, clock time, range, inside temp, weather alert. The 64 / 50 / 40°F times sit in a small table above the chart.
+- **Leave-by card:** cream "lit window" card on the night, title in the level's text color, one danger button (call 2-1-1).
 - **Plan item:** 4px inset left edge by level, tinted for danger, checkbox to tick off (strikes through the lead).
 - **Help band:** night gradient rounded panel at the bottom of the dashboard with 2-1-1 and 911.
 - **Source tag:** small inline link `[DSHS 2021]`, opens in a new tab.

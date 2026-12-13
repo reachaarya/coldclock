@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ColdClock: your countdown</title>
-  <meta name="theme-color" content="#F7F1E8">
+  <meta name="theme-color" content="#0B1A2C">
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/tokens.css">
@@ -14,54 +14,57 @@
   <script src="./motion.js" defer></script>
 </head>
 <body>
-<nav class="mock-switch" aria-label="Mockup level"><div class="wrap inner">Mockup level:
-  <a href="?level=calm">Calm</a><a href="?level=watch">Watch</a><a href="?level=warning">Warning</a><a href="?level=act">Act now</a></div></nav>
 <a class="skip-link" href="#main">Skip to content</a>
+<nav class="mock-switch" aria-label="Mockup level">Mockup:
+  <a href="?level=calm">Calm</a><a href="?level=watch">Watch</a><a href="?level=warning">Warning</a><a href="?level=act">Act now</a></nav>
 
-<div class="app-top">
-  <header class="app-bar">
-    <div class="wrap inner">
-      <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28">ColdClock</a>
-      <a class="btn btn-secondary edit-btn" href="./setup.html"><span class="edit-long">Edit my info</span><svg class="icon edit-short" viewBox="0 0 24 24" aria-label="Edit my info" role="img"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a>
-      <button class="lang-pill" type="button" lang="es" aria-label="Ver en español"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">Español</span></button>
-    </div>
-  </header>
-  <div class="status-strip lvl-warn" id="strip" role="status">
-    <div class="wrap inner">
-      <span class="word"><svg class="icon" id="s-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg><span id="s-word">Warning</span></span>
-      <span class="msg" id="s-msg">Leave by 6:26 PM.</span>
-      <span class="demo-tag">Demo</span>
-    </div>
+<header class="site-header on-night">
+  <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span class="wm-text">ColdClock</span></a>
+  <span class="status-chip warn" id="strip" role="status"><svg class="icon" id="s-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg><span id="s-word">Warning</span></span>
+  <div class="header-actions">
+    <a class="btn btn-night btn-icon-sm" href="./setup.html"><span class="only-wide">Edit my info</span><svg class="icon only-narrow" viewBox="0 0 24 24" role="img" aria-label="Edit my info"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></a>
+    <button class="lang-pill" type="button" lang="es" aria-label="Ver en español"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">Español</span></button>
   </div>
-</div>
+</header>
 
-<main id="main" class="wrap app-main">
-  <div class="dash">
-    <div class="dash-left">
-      <p class="where-line"><span>Plano, TX</span><span>Power out since <span class="num">2:10 PM</span></span></p>
-      <div class="notice"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg><span><b>Winter Storm Warning</b> from the National Weather Service</span></div>
-
-      <section class="card countdown lvl-warn" id="cd" aria-labelledby="cd-l">
-        <span class="status-chip" id="cd-chip">Warning</span>
-        <p class="cd-label" id="cd-l">Time until below 64°F</p>
+<main id="main">
+  <section class="night-panel on-night lvl-warn" id="cd" aria-labelledby="cd-l">
+    <div class="wrap dash-head">
+      <div class="rise">
+        <p class="night-meta"><span class="demo-tag">Demo</span><span>Plano, TX</span><span>Power out since <span class="num">2:10 PM</span></span></p>
+        <p class="cd-label" id="cd-l">Time until your home drops below 64°F</p>
         <p class="cd-number" id="cd-n" aria-live="polite"><span class="part">5</span><span class="u">h</span><span class="part">17</span><span class="u">min</span></p>
         <div class="cd-lines">
-          <p>Could be <span class="num" id="cd-r">3 h 48 min to 7 h 11 min</span></p>
           <p>Around <span class="num" id="cd-t">9:25 PM</span> tonight</p>
-          <p>Inside now, about <span class="num" id="cd-in">69°F</span> <span class="muted small">(estimated)</span></p>
+          <p>Could be <span class="num" id="cd-r">3 h 48 min to 7 h 11 min</span></p>
+          <p>Inside now, about <span class="num" id="cd-in">69°F</span></p>
         </div>
-        <table class="lines-table">
-          <caption class="visually-hidden">Other temperature lines</caption>
+        <p class="cd-alert"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg><span><b>Winter Storm Warning</b> from the National Weather Service</span></p>
+      </div>
+
+      <section class="leave-card" aria-labelledby="lc">
+        <p class="lc-kicker"><span id="s-msg">Your home is getting cold.</span></p>
+        <h2 class="lc-title" id="lc">Leave by 6:26 PM</h2>
+        <p>Go to family or friends with power, or a warming center. Go early, before the roads and your home get worse.</p>
+        <a class="btn btn-danger btn-lg" href="tel:211">Call 2-1-1 for a warm place</a>
+      </section>
+    </div>
+    <div class="roofs" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path fill="currentColor" d="M0 90V62l60-28 60 28v-8h40V40l70-30 70 30v22h30l50-24 50 24h40V48l80-34 80 34v14h30l46-20 46 20h50V44l64-28 64 28v18h28l56-26 56 26h40V50l70-30 70 30v12h26l52-22 52 22V90z"/></svg></div>
+  </section>
+
+  <div class="wrap app-main" style="padding-top:var(--sp-6)">
+<div class="dash">
+    <div class="dash-left">
+      <section class="card reveal dash-chart" aria-labelledby="h-chart" data-draw>
+        <h2 class="dash-title big" id="h-chart">The next 2 days</h2>
+        <table class="lines-table" style="margin:0 0 var(--sp-5)">
+          <caption class="visually-hidden">When your home could cross other temperature lines</caption>
           <tbody>
+            <tr><th scope="row"><span class="num">64°F</span>minimum safe</th><td>Tue 9:25 PM</td></tr>
             <tr><th scope="row"><span class="num">50°F</span>moderate cold</th><td id="l50">Wed 1:01 PM</td></tr>
             <tr><th scope="row"><span class="num">40°F</span>severe cold</th><td id="l40">Thu 5:01 AM</td></tr>
           </tbody>
         </table>
-        <p class="cd-why">64°F is the minimum safe temperature for older adults, babies and people with medical needs.</p>
-      </section>
-
-      <section class="card dash-chart" aria-labelledby="h-chart" data-draw>
-        <h2 class="dash-title" id="h-chart">The next 2 days</h2>
         <figure class="chart-figure">
 <svg class="chart" viewBox="0 0 720 320" role="img" aria-label="Predicted indoor temperature. Drops below 64°F around 9:25 PM Tuesday.">
 <rect x="48" y="16.0" width="656" height="51.2" fill="var(--band-warm)"/>
@@ -104,20 +107,55 @@
             <li><i class="band"></i>Likely range</li>
             <li><i class="out"></i>Outside forecast</li>
           </ul>
+          <p class="cd-why">64°F is the minimum safe temperature for older adults, babies and people with medical needs.</p>
           <p class="credit">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
         </figure>
       </section>
+
+      <section class="card reveal dash-tool" aria-labelledby="h-acc">
+        <h2 class="dash-title" id="h-acc">Make it more accurate</h2>
+        <div class="stack">
+          <form class="inline-form" onsubmit="return false">
+            <div class="field"><label for="rd">Inside temperature now</label><div class="input-unit"><input class="input" id="rd" inputmode="decimal" placeholder="--"><span class="unit">°F</span></div></div>
+            <button class="btn btn-primary" type="submit">Add reading</button>
+          </form>
+          <p class="learned">From your reading: your home is losing heat <b>faster</b> than a typical 1960–1989 home.</p>
+          <ul class="readings" aria-label="Your readings">
+            <li><span class="num">3:30 PM</span><span class="num">67.5°F</span><button type="button" aria-label="Remove 3:30 PM reading">&times;</button></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card reveal dash-tool" aria-labelledby="h-chk">
+        <h2 class="dash-title" id="h-chk">"I'm OK" check-ins</h2>
+        <div class="stack">
+          <div class="form-grid two">
+            <div class="field"><label for="cn">Name</label><input class="input text" id="cn" value="Maria" autocomplete="name"></div>
+            <div class="field"><label for="cp">Phone</label><input class="input text" id="cp" type="tel" value="214-555-0142" autocomplete="tel"></div>
+          </div>
+          <div class="field"><label for="ce">Every</label><select class="input select text" id="ce"><option>2 hours</option><option selected>3 hours</option><option>4 hours</option><option>6 hours</option></select></div>
+          <p class="msg-preview">I'm OK at 4:08 PM. Inside it's about 69°F. ColdClock says about 5 h 17 min until 64°F. If you don't hear from me by 7:08 PM, please call or come check on me.</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#">Text "I'm OK"</a>
+            <button class="btn btn-secondary" type="button">Add reminder</button>
+          </div>
+          <p class="help">ColdClock can't send texts by itself. It opens your phone's messages app with the text ready to send.</p>
+        </div>
+      </section>
+
+      <section class="card reveal dash-tool" aria-labelledby="h-card">
+        <h2 class="dash-title" id="h-card">Safety card</h2>
+        <p class="help" style="margin-bottom:var(--sp-4)">One page in English and Spanish. Print it while you still can.</p>
+        <a class="btn btn-secondary" href="./card.html">Open or print the safety card</a>
+      </section>
+
     </div>
 
     <div class="dash-right">
-      <section class="leave-card" id="leave" aria-labelledby="lc">
-        <h2 class="lc-title num" id="lc">Leave by 6:26 PM</h2>
-        <p>Go to family or friends with power, or a warming center. Go early, before the roads and your home get worse.</p>
-        <div class="btn-row"><a class="btn btn-danger" href="tel:211">Call 2-1-1 for a warm place</a></div>
-      </section>
+      
 
-      <section class="card dash-plan" aria-labelledby="h-plan">
-        <h2 class="dash-title" id="h-plan">Your plan</h2>
+      <section class="card reveal dash-plan" aria-labelledby="h-plan">
+        <h2 class="dash-title big" id="h-plan">Your plan</h2>
 
         <div class="plan-group">
           <p class="plan-when">Right now</p>
@@ -155,42 +193,6 @@
         </div>
       </section>
 
-      <section class="card dash-tool" aria-labelledby="h-acc">
-        <h2 class="dash-title" id="h-acc">Make it more accurate</h2>
-        <div class="stack">
-          <form class="inline-form" onsubmit="return false">
-            <div class="field"><label for="rd">Inside temperature now</label><div class="input-unit"><input class="input" id="rd" inputmode="decimal" placeholder="--"><span class="unit">°F</span></div></div>
-            <button class="btn btn-primary" type="submit">Add reading</button>
-          </form>
-          <p class="learned">From your reading: your home is losing heat <b>faster</b> than a typical 1960–1989 home.</p>
-          <ul class="readings" aria-label="Your readings">
-            <li><span class="num">3:30 PM</span><span class="num">67.5°F</span><button type="button" aria-label="Remove 3:30 PM reading">&times;</button></li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="card dash-tool" aria-labelledby="h-chk">
-        <h2 class="dash-title" id="h-chk">"I'm OK" check-ins</h2>
-        <div class="stack">
-          <div class="form-grid two">
-            <div class="field"><label for="cn">Name</label><input class="input text" id="cn" value="Maria" autocomplete="name"></div>
-            <div class="field"><label for="cp">Phone</label><input class="input text" id="cp" type="tel" value="214-555-0142" autocomplete="tel"></div>
-          </div>
-          <div class="field"><label for="ce">Every</label><select class="input select text" id="ce"><option>2 hours</option><option selected>3 hours</option><option>4 hours</option><option>6 hours</option></select></div>
-          <p class="msg-preview">I'm OK at 4:08 PM. Inside it's about 69°F. ColdClock says about 5 h 17 min until 64°F. If you don't hear from me by 7:08 PM, please call or come check on me.</p>
-          <div class="btn-row">
-            <a class="btn btn-primary" href="#">Text "I'm OK"</a>
-            <button class="btn btn-secondary" type="button">Add reminder</button>
-          </div>
-          <p class="help">ColdClock can't send texts by itself. It opens your phone's messages app with the text ready to send.</p>
-        </div>
-      </section>
-
-      <section class="card dash-tool" aria-labelledby="h-card">
-        <h2 class="dash-title" id="h-card">Safety card</h2>
-        <p class="help" style="margin-bottom:var(--sp-4)">One page in English and Spanish. Print it while you still can.</p>
-        <a class="btn btn-secondary" href="./card.html">Open or print the safety card</a>
-      </section>
     </div>
   </div>
 
@@ -202,6 +204,7 @@
       <a class="btn btn-night call" href="tel:911">Call 911</a>
     </div>
   </section>
+  </div>
 </main>
 
 <footer class="site-footer"><div class="wrap stack">
@@ -213,18 +216,18 @@
   // Mockup only: swap fake numbers per ?level=. No real logic here.
   const I = { ok: '<path d="M5 12l5 5 9-10"/>', tri: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>', oct: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16v.5"/>', eye: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>' };
   const L = {
-    calm:    { c: "lvl-calm",  w: "Calm",    i: I.ok,  m: "Your home should stay above 64°F for a while. Get ready anyway.", n: [14, 20], r: "10 h 5 min to 19 h 40 min", t: "6:28 AM Wed", in: "70°F", leave: "Leave by 12:35 AM Wed" },
-    watch:   { c: "lvl-watch", w: "Watch",   i: I.eye, m: "Make your plan now.", n: [8, 50], r: "6 h 15 min to 12 h 5 min", t: "12:58 AM Wed", in: "70°F", leave: "Leave by 8:53 PM" },
-    warning: { c: "lvl-warn",  w: "Warning", i: I.tri, m: "Leave by 6:26 PM.", n: [5, 17], r: "3 h 48 min to 7 h 11 min", t: "9:25 PM", in: "69°F", leave: "Leave by 6:26 PM" },
-    act:     { c: "lvl-act",   w: "Act now", i: I.oct, m: "Get somewhere warm now.", n: [1, 35], r: "1 h 5 min to 2 h 10 min", t: "5:43 PM", in: "65°F", leave: "Leave now" },
+    calm:    { c: "lvl-calm", k: "calm",  w: "Calm",    i: I.ok,  m: "Your home should stay above 64°F for a while.", n: [14, 20], r: "10 h 5 min to 19 h 40 min", t: "6:28 AM Wed", in: "70°F", leave: "Leave by 12:35 AM Wed" },
+    watch:   { c: "lvl-watch", k: "watch", w: "Watch",   i: I.eye, m: "Make your plan now.", n: [8, 50], r: "6 h 15 min to 12 h 5 min", t: "12:58 AM Wed", in: "70°F", leave: "Leave by 8:53 PM" },
+    warning: { c: "lvl-warn", k: "warn",  w: "Warning", i: I.tri, m: "Your home is getting cold.", n: [5, 17], r: "3 h 48 min to 7 h 11 min", t: "9:25 PM", in: "69°F", leave: "Leave by 6:26 PM" },
+    act:     { c: "lvl-act", k: "act",   w: "Act now", i: I.oct, m: "Your home is almost too cold.", n: [1, 35], r: "1 h 5 min to 2 h 10 min", t: "5:43 PM", in: "65°F", leave: "Leave now" },
   };
   const key = new URLSearchParams(location.search).get("level") || "warning";
   const d = L[key] || L.warning;
-  for (const el of [document.getElementById("strip"), document.getElementById("cd")]) { el.classList.remove("lvl-warn"); el.classList.add(d.c); }
+  const strip = document.getElementById("strip"); strip.className = "status-chip " + d.k;
+  const cd = document.getElementById("cd"); cd.classList.remove("lvl-warn"); cd.classList.add(d.c);
   if (key === "act") document.getElementById("strip").setAttribute("role", "alert");
   document.getElementById("s-word").textContent = d.w;
-  document.getElementById("cd-chip").textContent = d.w;
-  document.getElementById("s-icon").innerHTML = d.i;
+    document.getElementById("s-icon").innerHTML = d.i;
   document.getElementById("s-msg").textContent = d.m;
   const parts = document.querySelectorAll("#cd-n .part");
   parts[0].textContent = d.n[0]; parts[1].textContent = d.n[1];

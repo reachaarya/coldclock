@@ -5,59 +5,8 @@
 
 body.landing { background: var(--bg); }
 
-/* ---------- floating glass pill header ---------- */
-.site-header {
-  position: fixed; z-index: 50; top: 12px; left: 50%; transform: translateX(-50%);
-  width: calc(100% - 24px); max-width: 960px; height: 60px;
-  display: flex; align-items: center; gap: var(--sp-3);
-  padding: 0 8px 0 16px; border-radius: var(--r-pill);
-  background: var(--night-glass); border: 1px solid var(--night-line); color: var(--night-text);
-  transition: background-color var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
-}
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .site-header { -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
-}
-html[data-scrolled] .site-header { background: var(--night-glass-solid); box-shadow: 0 10px 30px -14px rgba(4, 15, 31, 0.6); }
-html.lite .site-header { background: var(--night-glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
-@media (prefers-reduced-transparency: reduce) {
-  .site-header { background: var(--night-glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
-@media (min-width: 768px) { .site-header { top: 20px; padding-left: 20px; } }
-
-.site-nav { display: none; margin-inline: auto; gap: 2px; list-style: none; padding: 0; }
-.site-nav a {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--r-pill);
-  color: var(--night-text-2); font-size: var(--fs-sm); font-weight: 500; text-decoration: none;
-  transition: background-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
-}
-@media (hover: hover) { .site-nav a:hover { background: rgba(255, 255, 255, 0.08); color: var(--night-text); } }
-@media (min-width: 900px) { .site-nav { display: flex; } }
-.header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
-@media (min-width: 900px) { .header-actions { margin-left: 0; } }
-.site-header .btn { min-height: 44px; padding: 0 18px; font-size: var(--fs-sm); }
-.header-cta-long { display: none; }
-@media (min-width: 560px) { .header-cta-long { display: inline; } .header-cta-short { display: none; } }
-@media (max-width: 420px) { .lang-pill .lang-name { display: none; } .lang-pill { width: 44px; padding: 0; justify-content: center; } }
-
-/* ---------- night hero ---------- */
-.hero {
-  position: relative; overflow: hidden; isolation: isolate;
-  margin: 0; padding: 112px 0 var(--sp-7);
-  background: var(--night-grad); color: var(--night-text);
-  border-radius: 0 0 var(--r-xl) var(--r-xl);
-}
-/* the window glow: warm light spilling up from below the countdown card */
-.hero::before {
-  content: ""; position: absolute; z-index: -1; inset: -20% -30% -40% -10%;
-  background:
-    radial-gradient(42% 38% at 72% 78%, rgba(255, 179, 92, 0.30), rgba(255, 179, 92, 0) 70%),
-    radial-gradient(30% 30% at 18% 8%, rgba(120, 160, 220, 0.16), rgba(120, 160, 220, 0) 70%);
-  pointer-events: none;
-}
-/* a thin horizon: rooftops against the night, static */
-.hero-roofs { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 90px; color: #061325; opacity: 0.9; pointer-events: none; }
-.hero-roofs svg { width: 100%; height: 100%; }
-@media (min-width: 768px) { .hero { padding: 148px 0 var(--sp-8); } }
+/* Header, night panel, rooftops and shared motion live in components.css (used by every page). */
+.hero .lead, .hero h1 { color: inherit; }
 
 .hero-grid { display: grid; gap: var(--sp-7); align-items: center; }
 @media (min-width: 980px) { .hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: var(--sp-8); } }
@@ -178,27 +127,13 @@ html.lite .site-header { background: var(--night-glass-solid); backdrop-filter: 
 .card-thumb .ln.short { width: 60%; }
 .card-thumb .co { color: var(--act); }
 
-/* ---------- motion (landing is allowed to be a little expressive) ---------- */
+/* ---------- landing-only motion (shared rise/reveal/glow are in components.css) ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.lite) .hero-rise > * {
-    animation: rise 500ms var(--ease-out) both;
-  }
-  html:not(.lite) .hero-rise > *:nth-child(2) { animation-delay: 60ms; }
-  html:not(.lite) .hero-rise > *:nth-child(3) { animation-delay: 120ms; }
-  html:not(.lite) .hero-rise > *:nth-child(4) { animation-delay: 180ms; }
   html:not(.lite) .window { animation: rise 600ms var(--ease-out) 240ms both; }
-  html:not(.lite) .hero::before { animation: glow-in 1200ms var(--ease-calm) both, glow-drift 4.5s var(--ease-calm) 1200ms 1 both; }
-
-  .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
-  .js .reveal.is-in { opacity: 1; transform: none; }
-
   .js .diagram .curve, .js .window-spark .in { stroke-dasharray: var(--len, 1200); stroke-dashoffset: var(--len, 1200); }
-  .js .is-in .curve, .js .is-in .window-spark .in, .js .window.is-in .in { transition: stroke-dashoffset var(--dur-draw) var(--ease-out); stroke-dashoffset: 0; }
+  .js .is-in .curve, .js .window.is-in .in { transition: stroke-dashoffset var(--dur-draw) var(--ease-out); stroke-dashoffset: 0; }
   .js .is-in .curve.c-older { transition-delay: 120ms; }
   .js .is-in .curve.c-newer { transition-delay: 240ms; }
   .js .diagram .th, .js .window-spark .dot { opacity: 0; transition: opacity var(--dur-base) var(--ease-out) var(--dur-draw); }
   .js .is-in .th, .js .is-in .dot { opacity: 1; }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes glow-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes glow-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-3%, -4%, 0); } }

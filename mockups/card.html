@@ -4,31 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ColdClock: winter safety card</title>
-<meta name="theme-color" content="#F7F1E8">
+<meta name="theme-color" content="#0B1A2C">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="../css/base.css">
 <link rel="stylesheet" href="../css/components.css">
 <link rel="stylesheet" href="../css/app.css">
 <link rel="stylesheet" href="../css/print.css">
+<script src="./motion.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="app-top">
-  <header class="app-bar">
-    <div class="wrap inner">
-      <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28">ColdClock</a>
-      <button class="lang-pill" type="button" lang="es" aria-label="Ver en español"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">Español</span></button>
-    </div>
-  </header>
-</div>
-<div class="wrap card-toolbar" style="max-width:8.5in">
-  <button class="btn btn-primary" type="button" onclick="print()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg>Print the card</button>
-  <a class="btn btn-secondary" href="./dashboard.html">Back to my countdown</a>
-  <label class="choice"><input type="checkbox" checked><span>Both languages (English front, Spanish back)</span></label>
-</div>
+<header class="site-header on-night">
+  <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span class="wm-text">ColdClock</span></a>
+  <div class="header-actions">
+    <a class="btn btn-night" href="./dashboard.html"><span class="only-wide">Back to my countdown</span><span class="only-narrow">Back</span></a>
+    <button class="lang-pill" type="button" lang="es" aria-label="Ver en español"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">Español</span></button>
+  </div>
+</header>
 
 <main id="main">
+  <section class="night-panel tall-bottom on-night" aria-labelledby="card-h">
+    <div class="wrap card-intro rise">
+      <h1 class="page-title" id="card-h">Print this before the storm.</h1>
+      <p class="page-intro">One page in English and Spanish. Put it on the fridge. It works when your phone and the internet don't.</p>
+      <div class="btn-row" style="margin-top:var(--sp-5)">
+        <button class="btn btn-amber btn-lg" type="button" onclick="print()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg>Print the card</button>
+        <label class="night-check"><input type="checkbox" checked><span>Both languages, English front and Spanish back</span></label>
+      </div>
+    </div>
+    <div class="roofs" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path fill="currentColor" d="M0 90V62l60-28 60 28v-8h40V40l70-30 70 30v22h30l50-24 50 24h40V48l80-34 80 34v14h30l46-20 46 20h50V44l64-28 64 28v18h28l56-26 56 26h40V50l70-30 70 30v12h26l52-22 52 22V90z"/></svg></div>
+  </section>
+
+  <div class="overlap">
+
   <article class="card-page" lang="en">
     <div class="card-head"><h1>Winter power outage safety</h1><span class="lang">ColdClock · EN</span></div>
     <div class="card-grid">
@@ -130,6 +139,7 @@
     </div>
     <p class="card-foot">Fuentes: CDC, FDA, RMI. ColdClock da información general de seguridad, no consejos médicos.</p>
   </article>
+  </div>
 </main>
 </body>
 </html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ColdClock: your home</title>
-  <meta name="theme-color" content="#F7F1E8">
+  <meta name="theme-color" content="#0B1A2C">
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/tokens.css">
@@ -15,20 +15,26 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="app-top">
-  <header class="app-bar">
-    <div class="wrap inner">
-      <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28">ColdClock</a>
-      <button class="lang-pill" type="button" lang="es" aria-label="Ver en español"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">Español</span></button>
+<header class="site-header on-night">
+  <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28"><span class="wm-text">ColdClock</span></a>
+  <div class="header-actions">
+    <a class="btn btn-night" href="./dashboard.html"><span class="only-wide">See a demo</span><span class="only-narrow">Demo</span></a>
+    <button class="lang-pill" type="button" lang="es" aria-label="Ver en español"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">Español</span></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="night-panel tall-bottom on-night" aria-labelledby="setup-h">
+    <div class="wrap setup-head rise">
+      <h1 class="page-title" id="setup-h">Tell us about your home.</h1>
+      <p class="page-intro">7 quick questions, about 30 seconds. Only the first two are required.</p>
+      <ol class="progress" id="progress" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+      <p class="progress-text" id="progress-text" aria-live="polite"><b id="done-n">4</b> of 7 answered</p>
     </div>
-  </header>
-</div>
+    <div class="roofs" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path fill="currentColor" d="M0 90V62l60-28 60 28v-8h40V40l70-30 70 30v22h30l50-24 50 24h40V48l80-34 80 34v14h30l46-20 46 20h50V44l64-28 64 28v18h28l56-26 56 26h40V50l70-30 70 30v12h26l52-22 52 22V90z"/></svg></div>
+  </section>
 
-<main id="main" class="wrap app-main">
-  <div class="setup">
-    <h1 class="page-title">Tell us about your home</h1>
-    <p class="page-intro">7 quick questions. Only the first two are required.</p>
-
+  <div class="wrap setup overlap">
     <form action="./dashboard.html" novalidate>
       <section class="setup-q is-done" aria-labelledby="q1">
         <h2 class="q-title" id="q1">Where are you?</h2>
@@ -52,7 +58,7 @@
         </fieldset>
       </section>
 
-      <section class="setup-q is-done">
+      <section class="setup-q reveal is-done">
         <fieldset>
           <legend>When did it go out?</legend>
           <div class="chips">
@@ -69,7 +75,7 @@
         </fieldset>
       </section>
 
-      <section class="setup-q is-done" aria-labelledby="q4">
+      <section class="setup-q reveal is-done" aria-labelledby="q4">
         <h2 class="q-title" id="q4">What was your heat set to?</h2>
         <div class="q-body">
           <div class="field">
@@ -83,7 +89,7 @@
         </div>
       </section>
 
-      <section class="setup-q" aria-labelledby="q5">
+      <section class="setup-q reveal" aria-labelledby="q5">
         <h2 class="q-title" id="q5">Temperature inside now <span class="opt">Optional</span></h2>
         <div class="q-body">
           <div class="field">
@@ -99,7 +105,7 @@
         </div>
       </section>
 
-      <section class="setup-q">
+      <section class="setup-q reveal">
         <fieldset>
           <legend>What kind of home?</legend>
           <div class="choices">
@@ -112,7 +118,7 @@
         </fieldset>
       </section>
 
-      <section class="setup-q">
+      <section class="setup-q reveal">
         <fieldset>
           <legend>Who's home?</legend>
           <div class="choices">
@@ -125,12 +131,21 @@
         </fieldset>
       </section>
 
-      <div class="setup-actions">
-        <button class="btn btn-primary btn-lg" type="submit">Start my countdown</button>
-        <a class="btn-text" href="./dashboard.html">Try the demo instead</a>
+      <div class="dock">
+        <p class="dock-text">Ready when you are. <b>Plano, TX</b></p>
+        <button class="btn btn-amber" type="submit">Start my countdown</button>
       </div>
     </form>
+    <p style="margin-top:var(--sp-5)"><a class="btn-text" href="./dashboard.html">Try the demo instead</a></p>
   </div>
 </main>
+<script>
+  // Mockup only: a question turns "done" when it has an answer, and the progress bar fills.
+  const qs = [...document.querySelectorAll(".setup-q")];
+  const bars = document.querySelectorAll("#progress li");
+  const answered = (q) => [...q.querySelectorAll("input")].some((i) => (i.type === "radio" || i.type === "checkbox") ? i.checked : i.value.trim() !== "" && i.getAttribute("aria-invalid") !== "true");
+  const update = () => { let n = 0; qs.forEach((q, i) => { const d = answered(q); q.classList.toggle("is-done", d); bars[i].classList.toggle("done", d); if (d) n++; }); document.getElementById("done-n").textContent = n; };
+  document.querySelector("form").addEventListener("input", update); document.querySelector("form").addEventListener("change", update); update();
+</script>
 </body>
 </html>
