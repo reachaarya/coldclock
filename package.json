@@ -1,0 +1,11 @@
+{
+  "name": "coldclock",
+  "version": "0.1.0",
+  "description": "ColdClock: how many hours until your home is dangerously cold in a winter power outage.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/model.test.mjs test/estimate.test.mjs test/plan.test.mjs test/checkin.test.mjs"
+  }
+}
