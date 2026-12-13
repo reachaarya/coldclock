@@ -245,38 +245,35 @@ coldclock/
 ## 6. Design system: make it look designed, not vibecoded
 
 ### 6.1 The concept
-ColdClock should feel like **a printed emergency instrument**: think airline safety card, National Weather Service bulletin, a field manual, a good kitchen timer. Calm, plain, high contrast, numbers you can read from across the room. It is used by stressed people, older adults, and people on a phone with 9% battery. **Clarity is the aesthetic.**
+ColdClock should feel like **a lit window on a cold night**. Warm colors mean home and heat: cream surfaces, amber light, the indoor line on the chart. Cold colors mean the outside and the danger: the navy night, frost blues, the outdoor line. The landing page opens on one bold moment, a night-sky hero with the countdown glowing in it like a lit window. Everything after it is calm and light. The app is used by stressed people, older adults, and people on a phone with 9% battery. **Clarity still comes first.** (Research behind this: `reports/ColdClock palette header and motion.md`.)
 
 ### 6.2 What "vibecoded" looks like, and the rule that replaces it
 
 | Don't (looks AI-generated) | Do instead |
 |---|---|
-| Purple/blue gradients, glowing blobs, glassmorphism | Flat colors from the token list. Zero gradients anywhere |
-| Every card `rounded-2xl` with a big soft shadow | Radius 6px max. Separate with 1px rules and whitespace, not shadows |
-| Centered hero + three identical icon "feature cards" | Left-aligned, asymmetric layout. Real numbers, a real live countdown widget instead of icons |
-| Emoji in headings, sparkles ✨, rockets 🚀 | No emoji anywhere in the UI |
-| Inter font + generic icon set everywhere | Public Sans + IBM Plex Mono (6.3). Max ~6 custom line icons total |
+| Purple/blue gradient washes, glowing blobs everywhere | Gradients only as (a) the night hero gradient, (b) radial glows at or below the token peaks, never (c) behind small text, on cards, or on buttons |
+| Content chopped into identical cards with the same shadow | Radius follows hierarchy (12 / 16 / 24 / 32). Cards only where content is a unit; lists use hairlines |
+| Centered hero + three identical icon "feature cards" | Asymmetric hero with a real demo countdown. Lists, not icon cards |
+| Emoji in headings, sparkles, rockets | No emoji anywhere in the UI |
+| ALL-CAPS eyebrow labels, `01 / 02` numbering on everything | Sentence case. Numbers only where there is a real sequence (the 7 setup questions, the 3 "how it works" steps) |
 | Vague hype copy ("Revolutionize your safety with AI-powered insights") | Specific plain sentences with numbers ("A 1950s home can drop below 40°F in about 8 hours.") |
 | "Powered by AI" badges | Say exactly what it does. There is no AI in the app |
 | Lorem ipsum, fake testimonials, fake user counts | Only real data and real sources. **Never invent testimonials or stats** |
-| Everything animated, fade-ins on scroll | One motion only: the countdown digits update. Respect `prefers-reduced-motion` |
-| Same spacing everywhere, no hierarchy | A strict spacing scale and a clear type scale (6.4, 6.5) |
-| Dark mode with neon accents | Light, paper-like background. (Optional dark mode only after Checkpoint 9, and only if time remains) |
+| Scattered fade-ins and endless loops | One orchestrated hero entrance, one-time section reveals, motion that answers an action. Only transform, opacity, color. Never loops (WCAG 2.2.2) |
+| Dark mode with neon accents | Light sandstone pages; night navy only for the hero, the landing header and the help band |
 | Generic stock illustrations | A drawn cooling-curve diagram and the real chart |
 
 Details that make it feel crafted:
-- Numbered section headers in mono ("01 — Your countdown") with a hairline rule under them.
-- Tabular numerals for every number (`font-variant-numeric: tabular-nums`) so digits don't jump.
-- Real units always attached: "64°F", "6 h 40 min", "9:40 PM Tue".
-- Source links next to stats, in small mono text: `[DSHS 2021]`.
-- Consistent left edges: text, inputs, and buttons align to the same line.
-- Line length for paragraphs ≤ 68 characters (`max-width: 68ch`).
-- Hanging punctuation is fine to skip; never use justified text.
+- Tabular numerals for every changing number so digits don't jump. Phone numbers (`.tel`) use normal figures.
+- Real units always attached: "64°F", "5 h 17 min", "9:25 PM Tue".
+- Source links next to stats, in small text: `[DSHS 2021]`.
+- Line length for paragraphs ≤ 64 characters.
+- Never use justified text.
 
 ### 6.3 Typography
-- **Public Sans** (US Web Design System font, SIL Open Font License): weights 400, 600, 800. For all UI and body text.
-- **IBM Plex Mono** (SIL OFL): weight 500 and 600. For the countdown, all temperatures, times, section numbers, source tags.
-- Self-host as woff2 in `assets/fonts/` (download from Google Fonts or the projects' GitHub releases; include their OFL license text in `assets/fonts/OFL.txt`). Use `font-display: swap`. Fallbacks: `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` and `ui-monospace, "SF Mono", Menlo, Consolas, monospace`.
+- **Inter** (variable, weights 100–900, optical sizing; SIL Open Font License) for everything, numbers included. One file: `assets/fonts/inter-var.woff2`, license in `assets/fonts/OFL.txt`. `font-display: swap`, fallback `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`.
+- Weight 300 only at 36px and up (headline, countdown, big stats). 400 or heavier for anything you read. Never 200.
+- Countdown digits are always ink, never orange or red. The status is carried by the strip and chip.
 - **Do not load fonts from Google's CDN** (offline mode needs them local).
 
 ### 6.4 Type scale (root font-size 18px; never smaller than 16px for body text on mobile)
@@ -286,64 +283,47 @@ Details that make it feel crafted:
 | `--fs-xs` | 0.78rem (14px) | source tags, chart axis labels only |
 | `--fs-sm` | 0.89rem (16px) | helper text, footnotes |
 | `--fs-md` | 1rem (18px) | body |
-| `--fs-lg` | 1.22rem (22px) | section titles |
-| `--fs-xl` | 1.56rem (28px) | page titles |
-| `--fs-2xl` | 2.22rem (40px) | landing headline (mobile) |
-| `--fs-3xl` | clamp(3rem, 14vw, 5.5rem) | the countdown number |
+| `--fs-lg` | 1.22rem (22px) | card titles |
+| `--fs-xl` | 1.67rem (30px) | section titles |
+| `--fs-2xl` | 2.44rem (44px) | page titles |
+| `--fs-display` | clamp(2.6rem, 8.5vw, 5rem) | landing headline, weight 300 |
+| `--fs-count` | clamp(4.4rem, 24vw, 8.5rem) | the countdown number, weight 300 |
 
-Line-height: 1.5 body, 1.15 headings, 1.0 countdown. Headings weight 800, labels 600, body 400.
+Line-height: 1.55 body, 1.12 headings, 0.92 countdown.
 
 ### 6.5 Spacing and layout
-- Spacing scale (use only these): 4, 8, 12, 16, 24, 32, 48, 64 px → `--sp-1` … `--sp-8`.
-- App content column: `max-width: 640px`, side padding 16px (mobile) / 24px (≥ 600px).
-- Desktop app (≥ 1024px): two columns: left 5/12 sticky (status, countdown, chart), right 7/12 (plan and tools). Gap 32px.
-- Landing page container: `max-width: 1120px`.
-- Tap targets ≥ 48×48px. Inputs 52px tall.
+- Spacing scale (use only these): 4, 8, 12, 16, 24, 32, 48, 64, 96 px → `--sp-1` … `--sp-9`.
+- App content: `max-width: 1040px`, side padding 16px.
+- Desktop app (≥ 1024px): two columns, left 7/12 sticky (countdown, chart), right 5/12 (leave-by, plan, tools). On phones the leave-by card and plan come before the chart.
+- Landing container: `max-width: 1200px`.
+- Tap targets ≥ 44×44px; buttons 48px pills; inputs 52px tall.
 
-### 6.6 Colors (`css/tokens.css`)
+### 6.6 Colors and motion (`css/tokens.css`, "Winter Night")
+- Surfaces: `--bg #F7F1E8` sandstone, `--surface #FFFDF8`, `--sunken #EFE6DB`, `--hairline #E2DBD3`, `--border-strong #8C857C` (control edges).
+- Text: `--ink #1E2427`, `--text-2 #4F5F68`, `--muted #576067` (lightest allowed text).
+- Brand: `--brand #1B3449` navy (primary buttons on light pages), `--amber #F6C27A` (buttons on the night hero only, navy text).
+- Night: `--night #0B1A2C`, `--night-grad` (#040F1F → #0A1A34 → #13294B), `--night-glass rgba(11,26,44,.72)` (never lower), text `#F7F1E8` / `#B9C6D2`.
+- Status ladder (fill / text-safe / tint): calm `#2E7D5B / #1F5E48 / #E0F0EA`, watch `#F0B23E / #7E4700 / #FBEEDB` (ink on the fill, never white), warning `#C2410C / #9A3412 / #FDE9DD`, act now `#8C1C1C / #8C1C1C / #FDE5E2`.
+- Chart: indoor `#B4540A` (warm), outdoor `#3E6A8A` (cold), temperature bands `--band-warm/frost/cold/danger` with matching label colors.
+- Motion tokens: easing `--ease-out`, `--ease-standard`, `--ease-in`, `--ease-calm`; durations 100 / 160 / 240 / 400 / 900 ms.
 
-```css
-:root {
-  /* surfaces */
-  --paper:   #F6F3EC;  /* page background: warm off-white, like a printed card */
-  --panel:   #FFFFFF;  /* cards / sections */
-  --rule:    #D9D3C7;  /* hairlines and borders */
-  --ink:     #0E1A26;  /* main text */
-  --muted:   #4F5B66;  /* helper text (contrast ≥ 4.5:1 on paper) */
-  --navy:    #13314F;  /* header bar, primary button */
-  --ice:     #DCEBF5;  /* subtle info backgrounds */
-  --signal:  #C2410C;  /* safety orange: ONLY for the single most important action on a screen */
+Rules: every text color meets WCAG AA on its background (ratios in the report). Status is **never shown by color alone**: always an icon and a word ("Calm", "Watch", "Warning", "Act now").
 
-  /* status levels (used for the status strip, countdown border, plan item edges) */
-  --ok:      #2F6B45;  --ok-bg:     #E6F0E8;
-  --watch:   #8A5A00;  --watch-bg:  #FBF1DC;
-  --warn:    #B23F0A;  --warn-bg:   #FCE9DF;
-  --danger:  #A3201A;  --danger-bg: #F9E3E1;
+**Gradients are allowed only as (a) the night hero gradient, (b) radial glows with opacity at or below the peaks in the token list, and (c) never behind small text, on cards, or on buttons. No emoji, no big shadows, no generic icon cards. All animation uses only transform, opacity or color, only inside `prefers-reduced-motion: no-preference`, and never loops without an end or pause control.**
 
-  /* chart */
-  --chart-indoor:  #13314F;
-  --chart-outdoor: #7A8794;
-  --chart-band:    rgba(19, 49, 79, 0.12);
-  --chart-reading: #C2410C;
-}
-```
-Rules: text colors on their backgrounds must meet WCAG AA (4.5:1 for normal text, 3:1 for large text). Status is **never shown by color alone**: always a word too ("WATCH", "LEAVE SOON").
-
-### 6.7 Components (`css/components.css`)
-- **Header bar:** navy, 56px tall. Left: icon (28px) + "ColdClock" wordmark (Public Sans 800). Right: language toggle button ("Español"/"English", ghost style, white).
-- **Section header:** `01` in Plex Mono 600 `--muted` + title in Public Sans 800 `--fs-lg`, then a 1px `--rule` line, 24px below.
-- **Primary button:** navy background, white text, 600 weight, radius 6px, 52px tall, full-width on mobile. Hover: slightly lighter navy (#1C426A). Focus: 3px outline `--signal` with 2px offset.
-- **Signal button** (only one per screen, e.g. "Start my countdown", "Leave now: find a warm place"): `--signal` background, white text.
-- **Secondary button:** white background, navy 2px border, navy text.
-- **Ghost button:** transparent, current-color 1.5px border.
-- **Inputs:** white, 2px `--rule` border, radius 6px, 52px tall, label above in 600 weight, helper text below in `--muted` `--fs-sm`. Error state: `--danger` border + error text below, `aria-invalid="true"`.
-- **Chips** (quick choices like "Just now / 1 h ago / 3 h ago"): 44px tall pill-ish (radius 6px), 2px border; selected = navy fill + white text + checkmark glyph.
-- **Segmented control** for "Is your power out?": two large options side by side ("Yes, it's out now" / "Not yet, I'm preparing").
-- **Status strip:** full-width band at the top of the dashboard. Background = level bg, left 6px bar = level color, text: level word in mono caps + one sentence. Levels in section 10.2.
-- **Countdown block:** panel with 2px border in level color. Contents top to bottom: small label ("Time until below 64°F"), the big number (Plex Mono 600, `--fs-3xl`), the range line, the clock-time line, and why this line was chosen.
-- **Plan item:** left border 6px (info = `--rule`, watch = `--watch`, warn = `--warn`, danger = `--danger`), panel background, 16px padding, a checkbox so people can tick items off (saved in storage).
-- **Source tag:** inline `<a>` in Plex Mono `--fs-xs`, `[DSHS 2021]`, opens the source in a new tab.
-- **Footer:** `--muted`, `--fs-sm`, rules above.
+### 6.7 Components (`css/components.css`, `css/app.css`, `css/landing.css`)
+- **Landing header:** a floating dark-glass pill (60px, 12px from the top, 20px at ≥ 768px), blur 14px. It turns solid `#11162A` once scrolled, with `prefers-reduced-transparency`, or in battery saver (`html.lite`). Wordmark left, three links in the middle at ≥ 900px, language pill + amber "Open the app" on the right.
+- **App header:** opaque 56px sandstone bar (wordmark, "Edit my info" pill, language pill) with the 44px status strip under it, sticky together.
+- **Language pill:** globe icon + the other language's name in that language ("Español" / "English").
+- **Buttons:** 48px pills. Primary = navy on light pages. Amber = only on the night hero. Danger = act red, only for the leave-now action. Secondary = outline. Press scales to .97; hover effects only on devices that hover.
+- **Inputs:** 52px, radius 12, 1.5px `--border-strong` edge. Error: act-red edge + icon + message, `aria-invalid="true"`.
+- **Chips, segmented control (sliding thumb), choice rows (radio/checkbox cards), stepper** for the setup questions.
+- **Status strip:** tint + text-safe color for calm and watch; solid fill + white text for warning and act now. 4px left bar. Icon + level word first, one sentence after. `role="status"`, `role="alert"` once when it changes to act now.
+- **Countdown card:** label, big number (ink), range, clock time, inside temp, a small table of the 50°F and 40°F times, and why 64°F.
+- **Leave-by card:** act tint with a thin act-red edge. The one tinted card on the dashboard.
+- **Plan item:** 4px inset left edge by level, tinted for danger, checkbox to tick off (strikes through the lead).
+- **Help band:** night gradient rounded panel at the bottom of the dashboard with 2-1-1 and 911.
+- **Source tag:** small inline link `[DSHS 2021]`, opens in a new tab.
 
 ### 6.8 Writing style (all copy, both languages)
 - Plain language, about a 6th-grade reading level. Short sentences. Active voice. "You" and "your home."
@@ -359,15 +339,15 @@ Rules: text colors on their backgrounds must meet WCAG AA (4.5:1 for normal text
 - Visible focus styles on everything; full keyboard use (Tab order matches visual order).
 - The countdown container has `aria-live="polite"` but is only re-announced when the **status level changes** or every 15 minutes (not every tick).
 - The chart has `role="img"` and an `aria-label` that states the key result in words, plus a visually hidden table of the hourly predictions.
-- Respect `prefers-reduced-motion` (no transitions).
+- Respect `prefers-reduced-motion`: content just appears, no movement (a 1ms safety net in `base.css`).
 - Zoom to 200% without horizontal scrolling.
 - Color is never the only signal (6.6).
 - Target Lighthouse Accessibility ≥ 95.
 
 ### 6.10 Icons and images
-- `assets/icon.svg`: a navy rounded-square (radius 14 of 64) with a light-blue clock ring, a white minute hand pointing up and a signal-orange hour hand, plus a small bar on top (like a stopwatch button). Export 192/512 PNG and a maskable 512 with 20% safe padding.
+- `assets/icon.svg`: a navy rounded-square (radius 14 of 64) with a light-blue clock ring, a white minute hand pointing up and an orange hour hand, plus a small bar on top (like a stopwatch button). Export 192/512 PNG and a maskable 512 with 20% safe padding.
 - Line icons (only if needed, max 6): phone, thermometer, clock, house, warning triangle, printer. Hand-written SVG, 24×24, 2px stroke, `currentColor`.
-- `og-image.png`: paper background, wordmark, and a big mono "6 h 40 min" with "until this home drops below 64°F" under it.
+- `og-image.png`: night hero gradient, wordmark, headline, and a cream "lit window" card with "5 h 17 min until this home drops below 64°F".
 
 ---
 

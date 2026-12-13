@@ -3,28 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Winter safety card · ColdClock</title>
-<meta name="theme-color" content="#13314F">
+<title>ColdClock: winter safety card</title>
+<meta name="theme-color" content="#F7F1E8">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/tokens.css">
 <link rel="stylesheet" href="../css/base.css">
 <link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/app.css">
 <link rel="stylesheet" href="../css/print.css">
 </head>
 <body>
-<header class="site-header">
-  <div class="wrap-site bar">
-    <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28">ColdClock</a>
-    <button class="btn btn-ghost" type="button" lang="es">Español</button>
-  </div>
-</header>
-<div class="wrap-site card-toolbar">
-  <button class="btn btn-primary" type="button" onclick="print()">Print</button>
-  <a class="btn btn-secondary" href="./dashboard.html">Back</a>
-  <label class="choice" style="border:0;padding:0"><input type="checkbox" checked><span>Both languages (English front, Spanish back)</span></label>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app-top">
+  <header class="app-bar">
+    <div class="wrap inner">
+      <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28">ColdClock</a>
+      <button class="lang-pill" type="button" lang="es" aria-label="Ver en español"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name">Español</span></button>
+    </div>
+  </header>
+</div>
+<div class="wrap card-toolbar" style="max-width:8.5in">
+  <button class="btn btn-primary" type="button" onclick="print()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg>Print the card</button>
+  <a class="btn btn-secondary" href="./dashboard.html">Back to my countdown</a>
+  <label class="choice"><input type="checkbox" checked><span>Both languages (English front, Spanish back)</span></label>
 </div>
 
-<main>
+<main id="main">
   <article class="card-page" lang="en">
     <div class="card-head"><h1>Winter power outage safety</h1><span class="lang">ColdClock · EN</span></div>
     <div class="card-grid">
@@ -35,7 +39,7 @@
           <li>Never run a car in a garage, even with the door open.</li>
           <li>Generators go OUTSIDE, 20+ feet from doors and windows.</li>
           <li><b>Headache, dizziness, nausea or confusion? Get outside. Call 911.</b></li>
-          <li>Poison Control: <span class="num">1-800-222-1222</span></li>
+          <li>Poison Control: <span class="num tel">1-800-222-1222</span></li>
         </ul>
       </section>
       <section class="card-sec">
@@ -44,7 +48,7 @@
           <li>Gather everyone in one small room. Cover windows.</li>
           <li>Wear layers, hats and socks. Eat and drink water.</li>
           <li><span class="num">64°F</span> is the minimum safe temperature for older adults and babies.</li>
-          <li>Too cold? Go to friends, family, or a warming center (<span class="num">2-1-1</span>).</li>
+          <li>Too cold? Go to friends, family, or a warming center (<span class="num tel">2-1-1</span>).</li>
         </ul>
       </section>
       <section class="card-sec">
@@ -66,8 +70,8 @@
       <section class="card-sec">
         <h2><span class="n">5</span>Important numbers</h2>
         <ul class="card-numbers">
-          <li><span>Emergency</span><span class="num">911</span></li>
-          <li><span>Warming centers and help</span><span class="num">2-1-1</span></li>
+          <li><span>Emergency</span><span class="num tel">911</span></li>
+          <li><span>Warming centers and help</span><span class="num tel">2-1-1</span></li>
           <li><span>My check-in person</span><span class="blank">&nbsp;</span></li>
           <li><span>My power company</span><span class="blank">&nbsp;</span></li>
         </ul>
@@ -86,7 +90,7 @@
           <li>Nunca dejes un carro encendido en el garaje, aunque la puerta esté abierta.</li>
           <li>Los generadores van AFUERA, a más de 20 pies de puertas y ventanas.</li>
           <li><b>¿Dolor de cabeza, mareo, náuseas o confusión? Sal afuera. Llama al 911.</b></li>
-          <li>Control de Envenenamientos: <span class="num">1-800-222-1222</span></li>
+          <li>Control de Envenenamientos: <span class="num tel">1-800-222-1222</span></li>
         </ul>
       </section>
       <section class="card-sec">
@@ -95,7 +99,7 @@
           <li>Reúne a todos en un cuarto pequeño. Cubre las ventanas.</li>
           <li>Usa varias capas de ropa, gorro y calcetines. Come y toma agua.</li>
           <li><span class="num">64°F</span> es la temperatura mínima segura para personas mayores y bebés.</li>
-          <li>¿Hace demasiado frío? Ve con amigos, familia o a un centro de calentamiento (<span class="num">2-1-1</span>).</li>
+          <li>¿Hace demasiado frío? Ve con amigos, familia o a un centro de calentamiento (<span class="num tel">2-1-1</span>).</li>
         </ul>
       </section>
       <section class="card-sec">
@@ -117,8 +121,8 @@
       <section class="card-sec">
         <h2><span class="n">5</span>Números importantes</h2>
         <ul class="card-numbers">
-          <li><span>Emergencias</span><span class="num">911</span></li>
-          <li><span>Centros de calentamiento y ayuda</span><span class="num">2-1-1</span></li>
+          <li><span>Emergencias</span><span class="num tel">911</span></li>
+          <li><span>Centros de calentamiento y ayuda</span><span class="num tel">2-1-1</span></li>
           <li><span>Mi persona de contacto</span><span class="blank">&nbsp;</span></li>
           <li><span>Mi compañía de luz</span><span class="blank">&nbsp;</span></li>
         </ul>

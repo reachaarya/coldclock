@@ -9,7 +9,7 @@ Read `PLAN.md` fully before doing anything. It is the source of truth.
 - Keep `js/model.js`, `js/estimate.js`, `js/plan.js`, `js/checkin.js` pure: no DOM, no fetch, no `Date.now()` inside (pass time in).
 - Use relative paths only (`./css/...`), because the site is served from `/coldclock/` on GitHub Pages.
 - Every user-visible word goes in `js/strings/en.js` and `js/strings/es.js`. No hard-coded text in HTML or JS.
-- Follow the design rules in PLAN.md section 6 exactly. No gradients, no emoji, no big shadows, no generic icon cards.
+- Follow the design rules in PLAN.md section 6 exactly. Gradients are allowed only as (a) the night hero gradient, (b) radial glows with opacity at or below the peaks in the token list, and (c) never behind small text, on cards, or on buttons. No emoji, no big shadows, no generic icon cards. All animation uses only transform, opacity or color, only inside `prefers-reduced-motion: no-preference`, and never loops without an end or pause control.
 - Never invent statistics, testimonials, or sources. Only use numbers from PLAN.md section 1.
 - Wrap all `localStorage` access in try/catch.
 - After changing code, run `npm test`. Don't say something works unless you ran it.
