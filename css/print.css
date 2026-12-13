@@ -1,0 +1,36 @@
+/* card.html: screen layout + print rules (PLAN.md 7.4).
+   Print: one US Letter page per language, 0.5in margins, black on white, no buttons. */
+
+.card-toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; padding-block: var(--sp-4); border-bottom: 1px solid var(--rule); }
+.card-toolbar .btn { width: auto; }
+.card-page { background: #fff; border: 1px solid var(--rule); max-width: 8.5in; margin: var(--sp-5) auto var(--sp-7); padding: 0.5in; color: #000; }
+.card-page + .card-page { margin-top: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--sp-4); border-bottom: 3px solid #000; padding-bottom: var(--sp-2); margin-bottom: var(--sp-4); }
+.card-head h1 { font-size: var(--fs-xl); }
+.card-head .lang { font-family: var(--font-mono); font-weight: 600; font-size: var(--fs-sm); }
+.card-grid { display: grid; gap: var(--sp-4) var(--sp-5); }
+@media (min-width: 700px) { .card-grid { grid-template-columns: 1fr 1fr; } }
+.card-sec { break-inside: avoid; border-top: 1px solid #000; padding-top: var(--sp-2); }
+.card-sec.co { grid-column: 1 / -1; border: 3px solid #000; padding: var(--sp-3) var(--sp-4); }
+.card-sec h2 { font-size: var(--fs-md); margin-bottom: var(--sp-2); }
+.card-sec h2 .n { font-family: var(--font-mono); margin-right: var(--sp-2); }
+.card-sec ul { padding-left: 1.1em; font-size: var(--fs-sm); line-height: 1.4; }
+.card-sec li + li { margin-top: var(--sp-1); }
+.card-sec .num { white-space: nowrap; }
+.card-sec .blank { display: inline-block; flex: 1; max-width: 12em; min-width: 6em; border-bottom: 1px solid #000; }
+.card-numbers li > span:first-child { white-space: nowrap; }
+.card-numbers { list-style: none; padding: 0 !important; }
+.card-numbers li { display: flex; justify-content: space-between; gap: var(--sp-3); border-bottom: 1px dotted #000; padding-block: var(--sp-1); }
+.card-numbers .num { font-size: var(--fs-md); }
+.card-foot { margin-top: var(--sp-4); padding-top: var(--sp-2); border-top: 1px solid #000; font-size: var(--fs-xs); }
+
+@media print {
+  @page { size: letter; margin: 0.5in; }
+  html { font-size: 12.5px; }
+  body { background: #fff; color: #000; }
+  .site-header, .card-toolbar, .no-print { display: none !important; }
+  .card-page { border: 0; margin: 0; padding: 0; max-width: none; break-after: page; }
+  .card-page:last-child { break-after: auto; }
+  .card-grid { grid-template-columns: 1fr 1fr; }
+  a { color: #000; text-decoration: none; }
+}

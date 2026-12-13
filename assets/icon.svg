@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>ColdClock</title>
+  <rect width="64" height="64" rx="14" fill="#13314F"/>
+  <rect x="27" y="8.5" width="10" height="5" rx="1.5" fill="#DCEBF5"/>
+  <circle cx="32" cy="35" r="17" fill="none" stroke="#DCEBF5" stroke-width="5"/>
+  <line x1="32" y1="35" x2="32" y2="23" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <line x1="32" y1="35" x2="40" y2="40" stroke="#C2410C" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="35" r="2.5" fill="#FFFFFF"/>
+</svg>

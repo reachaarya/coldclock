@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your countdown · ColdClock</title>
+<meta name="theme-color" content="#13314F">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28">ColdClock</a>
+    <button class="btn btn-ghost" type="button" lang="es">Español</button>
+  </div>
+</header>
+
+<main id="main" class="wrap app-main">
+  <h1 class="page-title">Your home</h1>
+  <p class="page-intro">7 quick questions. Only the first two are required.</p>
+
+  <form action="./dashboard.html" novalidate>
+    <section class="setup-q" aria-labelledby="q1">
+      <div class="section-head"><span class="idx">01</span><h2 id="q1">Where are you?</h2></div>
+      <div class="q-body">
+        <div class="field">
+          <label for="zip">ZIP code</label>
+          <input class="input" id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="75024">
+        </div>
+        <p class="place-ok"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Plano, TX</p>
+        <button class="btn btn-secondary" type="button">Use my location</button>
+      </div>
+    </section>
+
+    <section class="setup-q" aria-labelledby="q2">
+      <fieldset>
+        <legend class="section-head" style="width:100%"><span class="idx">02</span><h2 id="q2">Is your power out?</h2></legend>
+        <div class="segmented">
+          <label><input type="radio" name="mode" value="outage" checked><span>Yes, it's out now</span></label>
+          <label><input type="radio" name="mode" value="prepare"><span>Not yet, I'm preparing</span></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="setup-q" aria-labelledby="q3">
+      <fieldset>
+        <legend class="section-head" style="width:100%"><span class="idx">03</span><h2 id="q3">When did it go out?</h2></legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="since" value="0"><span>Just now</span></label>
+          <label class="chip"><input type="radio" name="since" value="1"><span>1 h ago</span></label>
+          <label class="chip"><input type="radio" name="since" value="3"><span>3 h ago</span></label>
+          <label class="chip"><input type="radio" name="since" value="6"><span>6 h ago</span></label>
+          <label class="chip"><input type="radio" name="since" value="other" checked><span>Other…</span></label>
+        </div>
+        <div class="field" style="margin-top:var(--sp-4)">
+          <label for="since-at">Power went out at</label>
+          <input class="input" id="since-at" type="datetime-local" value="2026-12-15T14:10">
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="setup-q" aria-labelledby="q4">
+      <div class="section-head"><span class="idx">04</span><h2 id="q4">What was your heat set to?</h2></div>
+      <div class="q-body">
+        <div class="field">
+          <label for="setpoint" class="visually-hidden">Thermostat setting in °F</label>
+          <div class="input-unit">
+            <div class="stepper"><button type="button" aria-label="Lower">&minus;</button><input id="setpoint" inputmode="numeric" value="71"><button type="button" aria-label="Higher">+</button></div>
+            <span class="unit">°F</span>
+          </div>
+          <p class="help">Check the thermostat. Not sure? Most homes use 68–72.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="setup-q" aria-labelledby="q5">
+      <div class="section-head"><span class="idx">05</span><h2 id="q5">Temperature inside now <span class="opt">optional</span></h2></div>
+      <div class="q-body">
+        <div class="field">
+          <label for="measured" class="visually-hidden">Indoor temperature in °F</label>
+          <div class="input-unit"><input class="input" id="measured" inputmode="decimal" placeholder="--"><span class="unit">°F</span></div>
+          <p class="help">From a battery thermostat, baby monitor, clock, or any thermometer. Makes the countdown more accurate.</p>
+        </div>
+        <div class="field">
+          <p class="help" style="color:var(--muted)">Error state example:</p>
+          <div class="input-unit"><input class="input" inputmode="decimal" value="140" aria-invalid="true" aria-describedby="err1" aria-label="Indoor temperature in °F"><span class="unit">°F</span></div>
+          <p class="error-text" id="err1">Enter a temperature between 20 and 90°F.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="setup-q" aria-labelledby="q6">
+      <fieldset>
+        <legend class="section-head" style="width:100%"><span class="idx">06</span><h2 id="q6">What kind of home?</h2></legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="home" value="drafty"><span>Mobile home, drafty, or built before 1960</span></label>
+          <label class="choice"><input type="radio" name="home" value="older" checked><span>Built 1960–1989</span></label>
+          <label class="choice"><input type="radio" name="home" value="mid"><span>Built 1990–2009</span></label>
+          <label class="choice"><input type="radio" name="home" value="newer"><span>Built 2010 or later, or well insulated</span></label>
+        </div>
+        <p class="help" style="margin-top:var(--sp-3)">Not sure? Keep 1960–1989. We'd rather warn you early.</p>
+      </fieldset>
+    </section>
+
+    <section class="setup-q" aria-labelledby="q7">
+      <fieldset>
+        <legend class="section-head" style="width:100%"><span class="idx">07</span><h2 id="q7">Who's home?</h2></legend>
+        <div class="choices">
+          <label class="choice"><input type="checkbox" checked><span>Someone 65 or older</span></label>
+          <label class="choice"><input type="checkbox"><span>A baby under 1</span></label>
+          <label class="choice"><input type="checkbox"><span>Someone who needs a powered medical device<span class="sub">Oxygen, CPAP, dialysis</span></span></label>
+          <label class="choice"><input type="checkbox" checked><span>Medicine that must stay cold<span class="sub">Like insulin</span></span></label>
+          <label class="choice"><input type="checkbox"><span>Pets</span></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <div class="setup-actions">
+      <button class="btn btn-signal" type="submit">Start my countdown</button>
+      <a class="btn-text" href="./dashboard.html">Try the demo</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

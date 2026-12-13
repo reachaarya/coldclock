@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ColdClock: how long your home stays safe when the power goes out</title>
+<meta name="description" content="When the power goes out in a winter storm, ColdClock tells you how many hours until your home becomes dangerously cold, and gives you a timed plan.">
+<meta name="theme-color" content="#13314F">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/landing.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap-site bar">
+    <a class="wordmark" href="./landing.html"><img src="../assets/icon.svg" alt="" width="28" height="28">ColdClock</a>
+    <button class="btn btn-ghost" type="button" lang="es">Español</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap-site hero-grid">
+      <div>
+        <h1>When the power goes out in a winter storm, how long until your home is dangerous?</h1>
+        <p class="lead">ColdClock turns your forecast and your home into a countdown, and a plan.</p>
+        <div class="btn-row">
+          <a class="btn btn-signal" href="./setup.html">Start my countdown</a>
+          <a class="btn btn-secondary" href="./dashboard.html">See a demo</a>
+        </div>
+      </div>
+
+      <a class="widget lvl-warn" href="./dashboard.html" aria-label="Live demo: 5 hours 17 minutes until this home drops below 64 degrees. Open the demo.">
+        <div class="w-top"><span><span class="demo-tag">DEMO</span>&nbsp; Plano, TX freeze</span><span class="word">WARNING</span></div>
+        <div class="w-body">
+          <div class="w-num">5<span class="u">h</span>17<span class="u">min</span></div>
+          <div class="w-sub">until this home drops below <span class="num">64°F</span></div>
+          <div class="muted small">around <span class="mono">9:25 PM</span> · inside now about <span class="mono">69°F</span></div>
+          <svg class="spark" viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="0" x2="240" y1="14" y2="14" stroke="#4F5B66" stroke-width="1" stroke-dasharray="3 3"/>
+            <path d="M0 6 C40 9 60 12 80 16 S140 30 180 38 S220 46 240 49" fill="none" stroke="#13314F" stroke-width="2.5" vector-effect="non-scaling-stroke"/>
+            <circle cx="70" cy="14" r="4" fill="#fff" stroke="#13314F" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="w-foot"><span>Open the demo</span><span aria-hidden="true">&rarr;</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="l-section" aria-labelledby="s1">
+    <div class="wrap-site">
+      <div class="section-head wide"><span class="idx">01</span><h2 id="s1">The problem</h2></div>
+      <ul class="stats wide">
+        <li class="stat"><span class="big">246</span><p>people died in the February 2021 Texas winter storm. <a class="src" href="https://www.dshs.texas.gov/sites/default/files/news/updates/SMOC_FebWinterStorm_MortalitySurvReport_12-30-21.pdf" target="_blank" rel="noopener">[DSHS 2021]</a></p></li>
+        <li class="stat"><span class="big">65%</span><p>of them died from cold exposure. 107 of the 158 hypothermia deaths were people 60 or older. <a class="src" href="https://www.dshs.texas.gov/sites/default/files/news/updates/SMOC_FebWinterStorm_MortalitySurvReport_12-30-21.pdf" target="_blank" rel="noopener">[DSHS 2021]</a></p></li>
+        <li class="stat"><span class="big">1,400+</span><p>ER and urgent care visits for carbon monoxide poisoning in one week. 42% were children. <a class="src" href="https://www.propublica.org/article/texas-carbon-monoxide-poisoning" target="_blank" rel="noopener">[ProPublica]</a></p></li>
+      </ul>
+      <p class="gap-line">Weather apps tell you it's 12°F outside. Nobody tells you how long <em>your</em> house stays safe.</p>
+    </div>
+  </section>
+
+  <section class="l-section" aria-labelledby="s2">
+    <div class="wrap-site">
+      <div class="section-head"><span class="idx">02</span><h2 id="s2">How it works</h2></div>
+      <ol class="steps">
+        <li><div><b>Tell it about your home.</b> <span class="t">about 30 seconds</span><br>Your ZIP code, when the power went out, and who lives there.</div></li>
+        <li><div><b>It runs your forecast through a heat-loss model.</b><br>Hour by hour, it estimates how fast your home loses heat to the cold outside.</div></li>
+        <li><div><b>You get a countdown and a plan.</b><br>The time your home could drop below a safe temperature, and what to do before then.</div></li>
+      </ol>
+      <figure class="diagram">
+        <svg viewBox="0 0 600 230" role="img" aria-label="Three homes cooling from 68 degrees with 20 degrees outside. The drafty home drops fastest, the well-insulated home slowest.">
+          <line x1="56" x2="590" y1="39.7" y2="39.7" stroke="#0E1A26" stroke-opacity=".45" stroke-dasharray="4 4"/>
+          <line x1="56" x2="590" y1="81.3" y2="81.3" stroke="#0E1A26" stroke-opacity=".45" stroke-dasharray="4 4"/>
+          <line x1="56" x2="590" y1="170.3" y2="170.3" stroke="#7A8794" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="50" y="45" text-anchor="end" fill="#0E1A26">64°F</text>
+          <text x="50" y="87" text-anchor="end" fill="#0E1A26">50°F</text>
+          <text x="50" y="176" text-anchor="end">20°F</text>
+          <line x1="56" x2="56" y1="16" y2="200" stroke="#D9D3C7"/>
+          <line x1="56" x2="590" y1="200" y2="200" stroke="#D9D3C7"/>
+          <text x="56" y="222">0 h</text><text x="316" y="222" text-anchor="middle">24 h</text><text x="576" y="222" text-anchor="end">48 h</text>
+          <path d="M56.0 27.9L77.7 42.9L99.3 56.3L121.0 68.3L142.7 79.0L164.3 88.6L186.0 97.2L207.7 104.9L229.3 111.8L251.0 117.9L272.7 123.4L294.3 128.4L316.0 132.8L337.7 136.7L359.3 140.3L381.0 143.4L402.7 146.2L424.3 148.8L446.0 151.0L467.7 153.1L489.3 154.9L511.0 156.5L532.7 158.0L554.3 159.3L576.0 160.4" fill="none" stroke="#A3201A" stroke-width="3"/>
+          <path d="M56.0 27.9L77.7 36.5L99.3 44.6L121.0 52.2L142.7 59.4L164.3 66.1L186.0 72.4L207.7 78.3L229.3 83.9L251.0 89.2L272.7 94.1L294.3 98.7L316.0 103.0L337.7 107.1L359.3 110.9L381.0 114.5L402.7 117.9L424.3 121.1L446.0 124.1L467.7 126.9L489.3 129.5L511.0 132.0L532.7 134.3L554.3 136.5L576.0 138.5" fill="none" stroke="#13314F" stroke-width="3"/>
+          <path d="M56.0 27.9L77.7 30.7L99.3 33.5L121.0 36.2L142.7 38.8L164.3 41.4L186.0 44.0L207.7 46.5L229.3 48.9L251.0 51.3L272.7 53.7L294.3 56.0L316.0 58.3L337.7 60.5L359.3 62.7L381.0 64.8L402.7 66.9L424.3 68.9L446.0 70.9L467.7 72.9L489.3 74.8L511.0 76.7L532.7 78.6L554.3 80.4L576.0 82.2" fill="none" stroke="#2F6B45" stroke-width="3"/>
+        </svg>
+        <ul class="key">
+          <li><i style="border-color:#A3201A"></i>Drafty or built before 1960</li>
+          <li><i style="border-color:#13314F"></i>Built 1960–1989</li>
+          <li><i style="border-color:#2F6B45"></i>Built 2010 or later</li>
+          <li><i class="out"></i>Outside, 20°F</li>
+        </ul>
+        <figcaption>ColdClock's estimate for three homes with the heat set at 68°F, power out, and 20°F outside. A drafty home crosses 64°F in under 2 hours.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="l-section" aria-labelledby="s3">
+    <div class="wrap-site">
+      <div class="section-head"><span class="idx">03</span><h2 id="s3">Built for who's most at risk</h2></div>
+      <ul class="who">
+        <li><b>Older adults living alone</b><span>A "leave by" time, and "I'm OK" texts to family on a schedule.</span></li>
+        <li><b>Babies</b><span>Uses the 64°F safe line, not the adult one.</span></li>
+        <li><b>People on oxygen or dialysis</b><span>Tells you to go somewhere with power, right away.</span></li>
+        <li><b>People who need insulin</b><span>How long it stays good without a fridge.</span></li>
+        <li><b>Spanish speakers</b><span>Every screen and the safety card in Spanish.</span></li>
+        <li><b>No internet</b><span>Works offline once it has loaded.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="l-section" aria-labelledby="s4">
+    <div class="wrap-site">
+      <div class="section-head"><span class="idx">04</span><h2 id="s4">The science</h2></div>
+      <p>A home with no heat cools toward the outdoor temperature, fast at first and then slower. In one modeling study, a 1950s home stayed above 40°F for only 8 hours in a severe cold event. <a class="src" href="https://rmi.org/insight/hours-of-safety-in-cold-weather" target="_blank" rel="noopener">[RMI]</a></p>
+      <p><a href="#">How ColdClock works, and what it can't do</a></p>
+    </div>
+  </section>
+
+  <section class="l-section" aria-labelledby="s5">
+    <div class="wrap-site">
+      <div class="section-head"><span class="idx">05</span><h2 id="s5">Print the safety card</h2></div>
+      <div class="card-promo wide">
+        <div class="card-thumb" aria-hidden="true"><div class="bar"></div><b>Carbon monoxide</b><div class="ln"></div><div class="ln"></div><div class="ln"></div><b>Stay warm</b><div class="ln"></div><div class="ln"></div><b>Hypothermia signs</b><div class="ln"></div><div class="ln"></div><b>Medicine and food</b><div class="ln"></div><div class="ln"></div><b>Important numbers</b><div class="ln"></div></div>
+        <div class="stack">
+          <p>One page, in English and Spanish. Print it before the storm and put it on the fridge. It works without internet.</p>
+          <a class="btn btn-secondary" href="./card.html">Open the safety card</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap-site stack">
+    <p>ColdClock gives estimates, not guarantees. If anyone is in danger, call 911.</p>
+    <p>Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> · <a href="#">Sources</a> · <a href="#">How it works and AI disclosure</a> · <a href="#">Code on GitHub</a></p>
+    <p>Built for Hackstead: Winterfest 2026.</p>
+  </div>
+</footer>
+</body>
+</html>

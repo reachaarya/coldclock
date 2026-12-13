@@ -1,0 +1,85 @@
+/* app.html layouts: setup view and dashboard (PLAN.md 7.2, 7.3) + chart styles (10.3). */
+
+.app-main { padding-block: var(--sp-5) var(--sp-7); }
+.app-section { margin-top: var(--sp-7); }
+.app-section:first-child { margin-top: 0; }
+
+/* ---------- Setup ---------- */
+.setup-q { padding-block: var(--sp-5); border-bottom: 1px solid var(--rule); }
+.setup-q:first-of-type { padding-top: 0; }
+.setup-q .section-head { border-bottom: 0; padding-bottom: 0; margin-bottom: var(--sp-4); }
+.setup-q .q-body > * + * { margin-top: var(--sp-3); }
+.setup-q .opt { color: var(--muted); font-weight: 400; font-size: var(--fs-sm); }
+.place-ok { display: flex; align-items: center; gap: var(--sp-2); color: var(--ok); font-weight: 600; }
+.place-ok .icon { width: 20px; height: 20px; }
+.setup-actions { padding-top: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-3); align-items: flex-start; }
+.setup-actions .btn-signal { width: 100%; }
+@media (min-width: 600px) { .setup-actions .btn-signal { width: auto; min-width: 18rem; } }
+.page-title { margin-bottom: var(--sp-2); }
+.page-intro { color: var(--muted); margin-bottom: var(--sp-6); }
+
+/* ---------- Dashboard ---------- */
+.where-line { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: baseline; color: var(--muted); font-size: var(--fs-sm); }
+.where-line .sep { color: var(--rule); }
+.where-line a { font-weight: 600; }
+
+/* Mobile: one column in the wireframe order (countdown, leave-by, plan, chart, tools).
+   The two column wrappers dissolve and `order` moves the chart below the plan. */
+.dash { display: flex; flex-direction: column; gap: var(--sp-5); }
+.dash-left, .dash-right { display: contents; }
+.dash-chart { order: 1; }
+.dash-tool { order: 2; }
+.dash-chart, .dash-tool, .dash-plan { margin-top: var(--sp-5); }
+
+@media (min-width: 1024px) {
+  .dash-wrap { max-width: var(--site-max); }
+  .dash { display: grid; grid-template-columns: 5fr 7fr; gap: var(--sp-6); align-items: start; }
+  .dash-left, .dash-right { display: grid; gap: var(--sp-5); align-content: start; min-width: 0; }
+  .dash-right { gap: var(--sp-7); }
+  .dash-left { position: sticky; top: var(--sp-5); }
+  .dash-chart, .dash-tool, .dash-plan { margin-top: 0; }
+}
+
+/* Readings + check-in */
+.inline-form { display: flex; gap: var(--sp-2); align-items: flex-end; flex-wrap: wrap; }
+.inline-form .input { width: 8rem; }
+.inline-form .btn { width: auto; }
+.readings { list-style: none; padding: 0; border-top: 1px solid var(--rule); font-size: var(--fs-sm); }
+.readings li { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); min-height: var(--tap); max-width: none; }
+.readings button { width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--muted); font-size: var(--fs-lg); }
+.learned { background: var(--ice); border-radius: var(--radius); padding: var(--sp-3) var(--sp-4); }
+
+.form-grid { display: grid; gap: var(--sp-4); }
+@media (min-width: 600px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
+.select { appearance: none; background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2313314F' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 16px center; padding-right: var(--sp-7); }
+.msg-preview { background: var(--paper); border: 1px dashed var(--rule); border-radius: var(--radius); padding: var(--sp-3) var(--sp-4); font-size: var(--fs-sm); }
+
+/* ---------- Chart ---------- */
+.chart-figure { margin: 0; }
+.chart { width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--font-mono); font-size: 20px; font-weight: 500; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .th { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.45; }
+.chart .th-l { fill: var(--ink); font-weight: 600; }
+.chart .halo { paint-order: stroke; stroke: var(--paper); stroke-width: 6px; stroke-linejoin: round; }
+/* Phones: the 720-wide viewBox shrinks to about half, so make text bigger and drop every other time label. */
+@media (max-width: 599px) {
+  .chart text { font-size: 26px; }
+  .chart .x-minor { display: none; }
+}
+.chart .band { fill: var(--chart-band); }
+.chart .indoor { fill: none; stroke: var(--chart-indoor); stroke-width: 3; stroke-linejoin: round; }
+.chart .past { fill: none; stroke: var(--chart-indoor); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.chart .outdoor { fill: none; stroke: var(--chart-outdoor); stroke-width: 2; stroke-dasharray: 7 5; }
+.chart .now { stroke: var(--ink); stroke-width: 1.5; }
+.chart .now-l { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--panel); stroke-width: 6px; }
+.chart .mark { fill: var(--panel); stroke: var(--chart-indoor); stroke-width: 3; }
+.chart .mark-l { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--panel); stroke-width: 6px; }
+.chart .lbl-in { fill: var(--chart-indoor); font-weight: 600; }
+.chart .reading { fill: var(--chart-reading); }
+.chart-key { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--muted); list-style: none; padding: 0; }
+.chart-key li { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.chart-key i { display: inline-block; width: 24px; height: 0; border-top: 3px solid var(--chart-indoor); }
+.chart-key i.out { border-top: 2px dashed var(--chart-outdoor); }
+.chart-key i.band { height: 12px; border: 0; background: var(--chart-band); }
+.credit { font-size: var(--fs-xs); color: var(--muted); margin-top: var(--sp-2); font-family: var(--font-mono); }
