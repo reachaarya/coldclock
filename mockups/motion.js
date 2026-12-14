@@ -46,3 +46,40 @@
   }, { threshold: 0.15, rootMargin: "0px 0px -8% 0px" });
   targets.forEach((el) => io.observe(el));
 })();
+
+// Header links glide to their section (same code as js/landing.js on the real page).
+(() => {
+  const root = document.documentElement;
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("lite");
+  let glide = null;
+  const stop = () => { if (glide) { cancelAnimationFrame(glide.raf); glide = null; } };
+  ["wheel", "touchstart", "keydown"].forEach((t) => addEventListener(t, stop, { passive: true }));
+  const targetY = (el) => {
+    const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    return Math.max(0, Math.min(root.scrollHeight - innerHeight, el.getBoundingClientRect().top + scrollY - pad));
+  };
+  const arrive = (el, id) => {
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    el.focus({ preventScroll: true });
+    try { history.pushState(null, "", `#${id}`); } catch { /* optional */ }
+  };
+  document.querySelectorAll('a[href^="#"]').forEach((link) => link.addEventListener("click", (e) => {
+    const id = link.getAttribute("href").slice(1);
+    const el = id && document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    stop();
+    const from = scrollY, to = targetY(el), dist = to - from;
+    if (reduce() || Math.abs(dist) < 2) { scrollTo({ top: to, behavior: "instant" }); arrive(el, id); return; }
+    const dur = Math.min(1000, Math.max(450, 300 + Math.abs(dist) * 0.35));
+    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      scrollTo({ top: from + dist * ease(k), behavior: "instant" });
+      if (k < 1) { glide.raf = requestAnimationFrame(step); return; }
+      glide = null; scrollTo({ top: targetY(el), behavior: "instant" }); arrive(el, id);
+    };
+    glide = { raf: requestAnimationFrame(step) };
+  }));
+})();
