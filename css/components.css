@@ -323,3 +323,7 @@ html.lite .site-header { background: var(--night-glass-solid); backdrop-filter: 
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 480px) { .dock { padding-left: 8px; } .dock .dock-text { display: none; } .dock .btn { flex: 1; } }
+.site-header > nav { margin-inline: auto; }
+.site-header > nav .site-nav { margin-inline: 0; }
+@media (max-width: 899px) { .site-header > nav { display: none; } }
+@media (min-width: 900px) { .site-header > nav + .header-actions { margin-left: 0; } }

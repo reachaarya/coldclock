@@ -137,3 +137,19 @@ body.landing { background: var(--bg); }
   .js .diagram .th, .js .window-spark .dot { opacity: 0; transition: opacity var(--dur-base) var(--ease-out) var(--dur-draw); }
   .js .is-in .th, .js .is-in .dot { opacity: 1; }
 }
+
+/* ---------- live widget details (Checkpoint 3) ---------- */
+.window-place { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.window-spark { height: auto; aspect-ratio: 300 / 64; }
+.window-num .part { display: inline-block; }
+.js .window.is-in.drawn .window-spark .in { stroke-dasharray: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .window-num .part.swap { animation: digit 240ms var(--ease-out); }
+}
+@keyframes digit { from { opacity: 0; transform: translateY(-0.12em); } to { opacity: 1; transform: none; } }
+
+/* header link for the section on screen */
+.site-nav a[aria-current] { color: var(--night-text); background: rgba(255, 255, 255, 0.1); }
+
+/* sections that receive focus after a header link: no ring on the whole section */
+[tabindex="-1"]:focus { outline: none; box-shadow: none; }

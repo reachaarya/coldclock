@@ -55,3 +55,21 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in)_
 - What I learned: _(fill in)_
+
+## Checkpoint 3: Landing page (Dec 13, 2026)
+- Claude Code wrote:
+  - `index.html`: the approved landing design, now real. Every word comes from `js/strings/en.js` / `es.js`.
+  - `js/landing.js`: language toggle, the live demo widget, the motion, and smooth scrolling for the header links. Plain-English comment at the top.
+  - `js/i18n.js` (`t()`, language switching, duration and clock formatting per PLAN 10.1), `js/store.js` (localStorage in try/catch), `js/demo.js` (demo freeze forecast + household), and the landing strings in English and Spanish.
+  - `test/strings.test.mjs`: checks that English and Spanish have the same keys and placeholders, and that the English text in the HTML matches `en.js`. 35 tests pass.
+- How the live widget works: it runs the real `estimate()` on the demo freeze. The demo outage starts 2 h before you opened the page and the widget re-runs every 30 s, so the countdown really ticks down. It is a link to `app.html?demo=1`.
+- Header links (my request): clicking "How it works", "Who it's for" or "Safety card" glides down to that section instead of jumping, moves keyboard focus there, and the link for the section on screen is highlighted. With "reduce motion" on, it jumps instantly.
+- Decisions Claude made (check these):
+  - **Demo household changed** (PLAN 9.5 updated): 1990–2009 home, heat at 71°F, power out 2 h ago. The original (1960–1989, 68°F, 3 h ago) was already 62.9°F, below 64°F at every hour, so the widget would always have said "Act now".
+  - The HTML keeps the English words as a fallback so the page reads fine before JavaScript loads. `en.js` is still the source, and the strings test fails if they drift.
+  - Spanish is Claude's draft. A native speaker must review it (Checkpoint 6).
+  - `app.html`, `card.html` and `how.html` are still empty, so links to them open blank pages until Checkpoints 4 and 5.
+- Checked: all 5 outside links (DSHS PDF, ProPublica, RMI, Open-Meteo, GitHub) return 200. Screenshots at 390px and 1280px, in English and Spanish.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_

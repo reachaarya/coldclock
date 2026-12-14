@@ -794,7 +794,7 @@ GET https://api.open-meteo.com/v1/forecast
 - Triggered by `app.html?demo=1` or the demo button. **Never calls any API.**
 - Place: "Plano, TX (demo freeze, not today's weather)".
 - Outdoor series: from now − 72 h to now + 96 h hourly: `tempF = 14 + 7 * cos(2π * (localHour − 15) / 24)` (lows ~7°F before dawn, highs ~21°F mid-afternoon), similar to a hard North Texas freeze.
-- Household: someone 65+ and insulin checked; home type 1960–1989; outage started 3 h ago; heat was set to 68°F.
+- Household: someone 65+ and insulin checked; home type 1990–2009; outage started 2 h ago; heat was set to 71°F. (Changed at Checkpoint 3: the original 1960–1989 / 68°F / 3 h ago was already below 64°F at every hour, so the demo was always "Act now". This version shows "Warning" with about 4.5–6 h left at most hours.)
 - A visible "DEMO" label in the status strip at all times.
 
 ### 9.6 Offline / PWA
