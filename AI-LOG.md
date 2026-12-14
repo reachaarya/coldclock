@@ -30,3 +30,28 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in: did you approve the look? anything you changed?)_
 - What I learned: _(fill in)_
+
+## Checkpoint 2: Cooling model + estimator + tests (Dec 13, 2026)
+- Claude Code wrote:
+  - `js/model.js`: the physics as small pure functions (`outdoorAt`, `simulate`, `timeToThreshold`, `fitTau`, `averageOutdoor`, `dangerLine`), using the reference code from PLAN 8.5. Plain-English comment at the top.
+  - `js/estimate.js`: turns the user's answers and the forecast into the full result (inside temp now, tau, three forecast runs, hours to each line, leave-by, status level, freezing/mild flags). Plain-English comment at the top.
+  - `test/model.test.mjs` and `test/estimate.test.mjs`: 31 tests in total, everything in PLAN 12.1 plus a few extras. All pass.
+- **The formula in 5 sentences (study this for the judges):**
+  1. When the power goes out, a house cools toward the outdoor temperature, fast at first and then slower, like a mug of hot chocolate cooling to room temperature.
+  2. That is Newton's law of cooling: inside = outside + (start − outside) × e^(−hours / τ), where τ ("tau") is one number that describes how leaky the house is.
+  3. A drafty 1950s home has τ around 18 hours, and a new well-insulated home has τ around 100 hours; we got these from RMI's "Hours of Safety" study.
+  4. Because the real forecast changes hour to hour, ColdClock applies the formula in small 10-minute steps, using the forecast temperature for each step, and finds when the inside crosses 64°F, 50°F and 40°F.
+  5. If you type in a reading from a thermometer, ColdClock works backward from how fast your home actually cooled to learn your home's own τ, so the countdown gets more accurate.
+- Numbers from the real code (use these in the video and on how.html):
+  - Worked example (PLAN 8.6: older home τ = 32 h, heat at 68°F, 20°F outside): **2.78 h** to 64°F, **15.04 h** to 50°F, **28.02 h** to 40°F.
+  - RMI check (τ = 18 h, 68°F start, −10°F outside): **8.00 h** to 40°F. RMI says 8 h. Honest note: τ = 18 was back-calculated from that same RMI number, so this proves the code is right, not that the model fits every home.
+- Judgment calls Claude made where PLAN was not exact (check these):
+  - A reading at or above the starting temperature means something heated the home. The latest such reading becomes the new start of the cooling, and tau is only learned from readings after it.
+  - To get "inside now" from an older reading, Claude added one small pure helper, `projectTo`. It does the same 10-minute stepping but ends exactly at "now".
+  - The level rules are a separate pure function, `levelFor`, so the exact boundaries (12.01 h calm, 12 watch, 6 warning, 2 act) can be tested directly.
+  - In "preparing" mode the heat is still on, so readings are ignored and the inside temperature is the thermostat setting.
+  - `minOutdoorF` is the lowest outdoor temperature in the next 72 h.
+- Still open: the PLAN 9.5 demo household (older home, 68°F, out 3 h ago, demo freeze) is already at **62.9°F**, below 64°F, so the demo would always show "Act now". This must be decided before Checkpoint 4 builds `js/demo.js`.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_
