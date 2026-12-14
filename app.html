@@ -177,8 +177,9 @@
       </section>
 
       <div class="wrap app-main">
-        <div class="dash solo">
-          <section class="card dash-chart" id="chart-card" aria-labelledby="h-chart" data-draw hidden>
+        <div class="dash" id="dash-body" hidden>
+         <div class="dash-left">
+          <section class="card dash-chart" id="chart-card" aria-labelledby="h-chart" data-draw>
             <h2 class="dash-title big" id="h-chart" data-i18n="chart.title">The next few days</h2>
             <table class="lines-table">
               <caption class="visually-hidden" data-i18n="lines.caption">When your home could cross each temperature line</caption>
@@ -197,6 +198,58 @@
               <p class="credit" id="credit-demo" hidden data-i18n="chart.demoData">Made-up weather for the demo, not today's forecast.</p>
             </figure>
           </section>
+
+          <section class="card dash-tool" id="readings" aria-labelledby="h-rd">
+            <h2 class="dash-title" id="h-rd" data-i18n="rd.title">Make it more accurate</h2>
+            <div class="stack">
+              <form class="inline-form" id="rd-form" novalidate>
+                <div class="field">
+                  <label for="rd-input" data-i18n="rd.label">Inside temperature now</label>
+                  <div class="input-unit"><input class="input" id="rd-input" inputmode="decimal" placeholder="--" aria-describedby="rd-err"><span class="unit">°F</span></div>
+                </div>
+                <button class="btn btn-primary" type="submit" data-i18n="rd.add">Add reading</button>
+              </form>
+              <p class="error-text" id="rd-err" hidden></p>
+              <p class="notice" id="rd-warm" hidden></p>
+              <p class="learned" id="rd-learned" aria-live="polite"></p>
+              <ul class="readings" id="rd-list" aria-label="Your readings" data-i18n-aria="rd.list"></ul>
+            </div>
+          </section>
+
+          <section class="card dash-tool" aria-labelledby="h-chk">
+            <h2 class="dash-title" id="h-chk" data-i18n="chk.title">"I'm OK" check-ins</h2>
+            <div class="stack">
+              <div class="form-grid two">
+                <div class="field"><label for="chk-name" data-i18n="chk.name">Name</label><input class="input text" id="chk-name" autocomplete="off"></div>
+                <div class="field"><label for="chk-phone" data-i18n="chk.phone">Phone</label><input class="input text" id="chk-phone" type="tel" autocomplete="off"></div>
+              </div>
+              <div class="field"><label for="chk-every" data-i18n="chk.every">Every</label><select class="input select text" id="chk-every"><option value="2"></option><option value="3"></option><option value="4"></option><option value="6"></option></select></div>
+              <div class="field">
+                <p class="label" id="chk-preview-l" data-i18n="chk.preview">The message</p>
+                <p class="msg-preview" id="chk-preview" aria-labelledby="chk-preview-l" aria-live="polite"></p>
+              </div>
+              <div class="btn-row">
+                <a class="btn btn-primary" id="chk-sms" href="sms:" data-i18n="chk.text">Text "I'm OK"</a>
+                <button class="btn btn-secondary" id="chk-copy" type="button" data-i18n="chk.copy">Copy message</button>
+                <button class="btn btn-secondary" id="chk-ics" type="button" data-i18n="chk.remind">Add reminder</button>
+              </div>
+              <p class="help" data-i18n="chk.help">ColdClock can't send texts by itself. It opens your phone's messages app with the text ready to send.</p>
+            </div>
+          </section>
+
+          <section class="card dash-tool" aria-labelledby="h-card">
+            <h2 class="dash-title" id="h-card" data-i18n="sc.linkTitle">Safety card</h2>
+            <p class="help card-link-text" data-i18n="sc.linkText">One page in English and Spanish. Print it while you still can.</p>
+            <a class="btn btn-secondary" href="./card.html" id="card-link" data-i18n="sc.linkCta">Open or print the safety card</a>
+          </section>
+         </div>
+
+         <div class="dash-right">
+          <section class="card dash-plan" aria-labelledby="h-plan">
+            <h2 class="dash-title big" id="h-plan" data-i18n="plan.title">Your plan</h2>
+            <ol class="timeline" id="plan"></ol>
+          </section>
+         </div>
         </div>
 
         <section class="help-band on-night" aria-labelledby="h-help">

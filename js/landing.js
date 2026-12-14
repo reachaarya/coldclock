@@ -1,4 +1,5 @@
-// Landing page behavior. Small on purpose:
+// Behavior for the site's static pages: the landing page (index.html), how.html and card.html.
+// Small on purpose:
 // 1. Words: fill the page from js/strings, and the Español / English toggle.
 // 2. The live widget: runs the real estimate() on demo data and shows the countdown, a level
 //    chip and a sparkline. The demo outage starts 2 h before the page opened, and the widget
@@ -7,10 +8,12 @@
 //    once, the three stats count up once, the cooling curves draw themselves.
 // 4. Header links glide down to their section (smooth scroll), move keyboard focus there, and
 //    the link for the section on screen is highlighted.
+// 5. Safety card page only: each printed page is filled in its own language, "Print", and
+//    "Both languages" (English front, Spanish back). card.html?lang=es opens in Spanish.
 
 import { estimate } from "./estimate.js";
 import { demoInput } from "./demo.js";
-import { t, getLang, setLang, applyStrings, splitDuration, formatDuration, formatClock, formatNumber } from "./i18n.js";
+import { t, tIn, getLang, setLang, applyStrings, splitDuration, formatDuration, formatClock, formatNumber } from "./i18n.js";
 
 const root = document.documentElement;
 root.classList.add("js");
@@ -18,6 +21,8 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 const nowS = () => Math.floor(Date.now() / 1000);
 
 /* ---------- 1. words ---------- */
+const askedLang = new URLSearchParams(location.search).get("lang");
+if (askedLang === "en" || askedLang === "es") setLang(askedLang);
 const toggle = document.getElementById("lang-toggle");
 const syncToggle = () => { if (toggle) toggle.lang = getLang() === "en" ? "es" : "en"; };
 root.lang = getLang();
@@ -27,6 +32,7 @@ toggle?.addEventListener("click", () => {
   setLang(getLang() === "en" ? "es" : "en");
   syncToggle();
   renderWidget();
+  renderCard();
   document.querySelectorAll("[data-count]").forEach((el) => { el.textContent = formatCount(el, 1); });
 });
 
@@ -218,4 +224,28 @@ if (sections.length && "IntersectionObserver" in window) {
     }
   }, { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach((s) => spy.observe(s));
+}
+
+/* ---------- 5. safety card page ---------- */
+function renderCard() {
+  const pages = document.getElementById("card-pages");
+  if (!pages) return;
+  // each printed page speaks its own language, whatever the screen language is
+  pages.querySelectorAll("[data-card]").forEach((page) => {
+    page.querySelectorAll("[data-sc]").forEach((el) => { el.textContent = tIn(page.dataset.card, el.dataset.sc); });
+  });
+  const both = document.getElementById("both-langs").checked;
+  pages.querySelector('[data-card="en"]').hidden = !both && getLang() !== "en";
+  pages.querySelector('[data-card="es"]').hidden = !both && getLang() !== "es";
+}
+if (document.getElementById("card-pages")) {
+  document.getElementById("both-langs").addEventListener("change", renderCard);
+  document.getElementById("print-btn").addEventListener("click", () => print());
+  // "Back" returns to the countdown you came from (including the demo)
+  const back = document.getElementById("back-link");
+  try {
+    const ref = new URL(document.referrer);
+    if (ref.origin === location.origin && ref.pathname.endsWith("/app.html")) back.href = ref.href;
+  } catch { /* no referrer: keep ./app.html */ }
+  renderCard();
 }

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import en from "../js/strings/en.js";
 import es from "../js/strings/es.js";
 
-const PAGES = ["index.html", "app.html"];
+const PAGES = ["index.html", "app.html", "card.html", "how.html"];
 const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
 
@@ -27,7 +27,7 @@ for (const page of PAGES) {
 
   test(`${page}: every data-i18n key exists and its fallback text matches en.js`, () => {
     const found = [...html.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]*)</g)];
-    assert.ok(found.length > 20);
+    assert.ok(found.length > 5);
     for (const [, key, text] of found) {
       assert.ok(key in en, `missing key ${key}`);
       assert.equal(decode(text), en[key], `text for ${key}`);
@@ -47,3 +47,17 @@ for (const page of PAGES) {
     }
   });
 }
+
+// The safety card prints each page in its own language, so its text uses data-sc="key" and the
+// fallback must match that page's language table.
+test("card.html: each printed page matches its own language", () => {
+  const html = readFileSync(new URL("../card.html", import.meta.url), "utf8");
+  const tables = { en, es };
+  const pages = [...html.matchAll(/<article[^>]*data-card="(en|es)"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(pages.length, 2);
+  for (const [, lang, body] of pages) {
+    const found = [...body.matchAll(/data-sc="([^"]+)"[^>]*>([^<]*)</g)];
+    assert.ok(found.length > 20);
+    for (const [, key, text] of found) assert.equal(decode(text), tables[lang][key], `${lang} ${key}`);
+  }
+});

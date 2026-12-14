@@ -34,7 +34,12 @@ export function setLang(next) {
 }
 
 export function t(key, vars = {}) {
-  const raw = TABLES[lang][key] ?? en[key] ?? key;
+  return tIn(lang, key, vars);
+}
+
+// The same lookup in a given language (the safety card prints both languages at once).
+export function tIn(language, key, vars = {}) {
+  const raw = (TABLES[language] ?? en)[key] ?? en[key] ?? key;
   return raw.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`));
 }
 

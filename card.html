@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="cardpage.title">ColdClock: winter power outage safety card</title>
+  <meta name="description" data-i18n-content="cardpage.intro" content="One page in English and Spanish. Put it on the fridge. It works when your phone and the internet don't.">
+  <meta name="theme-color" content="#0B1A2C">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/app.css">
+  <link rel="stylesheet" href="./css/print.css">
+  <script type="module" src="./js/landing.js"></script>
+</head>
+<body class="card-screen">
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header on-night">
+    <a class="wordmark" href="./index.html"><img src="./assets/icon.svg" alt="" width="28" height="28"><span class="wm-text">ColdClock</span></a>
+    <div class="header-actions">
+      <a class="btn btn-night" id="back-link" href="./app.html"><span class="only-wide" data-i18n="cardpage.back">Back to my countdown</span><span class="only-narrow" data-i18n="cardpage.backShort">Back</span></a>
+      <button class="lang-pill" id="lang-toggle" type="button" lang="es" aria-label="Ver en español" data-i18n-aria="lang.otherAria">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name" data-i18n="lang.other">Español</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="night-panel tall-bottom on-night" aria-labelledby="card-h">
+      <div class="wrap card-intro rise">
+        <h1 class="page-title" id="card-h" data-i18n="cardpage.h">Print this before the storm.</h1>
+        <p class="page-intro" data-i18n="cardpage.intro">One page in English and Spanish. Put it on the fridge. It works when your phone and the internet don't.</p>
+        <div class="btn-row card-actions">
+          <button class="btn btn-amber btn-lg" id="print-btn" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg><span data-i18n="cardpage.print">Print the card</span></button>
+          <label class="night-check"><input type="checkbox" id="both-langs" checked><span data-i18n="cardpage.both">Both languages, English front and Spanish back</span></label>
+        </div>
+      </div>
+      <div class="roofs" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path fill="currentColor" d="M0 90V62l60-28 60 28v-8h40V40l70-30 70 30v22h30l50-24 50 24h40V48l80-34 80 34v14h30l46-20 46 20h50V44l64-28 64 28v18h28l56-26 56 26h40V50l70-30 70 30v12h26l52-22 52 22V90z"/></svg></div>
+    </section>
+
+    <div class="overlap card-pages" id="card-pages">
+      <article class="card-page" lang="en" data-card="en">
+        <div class="card-head"><h2 class="card-h1" data-sc="sc.h1">Winter power outage safety</h2><span class="lang" data-sc="sc.tag">ColdClock, English</span></div>
+        <div class="card-grid">
+          <section class="card-sec co">
+            <h3><span class="n">1</span><span data-sc="sc.co.h">Carbon monoxide (CO): the silent killer</span></h3>
+            <ul>
+              <li><span data-sc="sc.co.1">Never heat your home with a gas oven, grill, or camp stove.</span></li>
+              <li><span data-sc="sc.co.2">Never run a car in a garage, even with the door open.</span></li>
+              <li><span data-sc="sc.co.3">Generators go OUTSIDE, 20+ feet from doors and windows.</span></li>
+              <li><b data-sc="sc.co.4">Headache, dizziness, nausea or confusion? Get outside. Call 911.</b></li>
+              <li><span data-sc="sc.co.5">Poison Control:</span> <span class="num tel">1-800-222-1222</span></li>
+            </ul>
+          </section>
+          <section class="card-sec">
+            <h3><span class="n">2</span><span data-sc="sc.warm.h">Stay warm</span></h3>
+            <ul>
+              <li><span data-sc="sc.warm.1">Gather everyone in one small room. Cover windows.</span></li>
+              <li><span data-sc="sc.warm.2">Wear layers, hats and socks. Eat and drink water.</span></li>
+              <li><span data-sc="sc.warm.3">64°F is the minimum safe temperature for older adults and babies.</span></li>
+              <li><span data-sc="sc.warm.4">Too cold? Go to friends, family, or a warming center (2-1-1).</span></li>
+            </ul>
+          </section>
+          <section class="card-sec">
+            <h3><span class="n">3</span><span data-sc="sc.hypo.h">Hypothermia signs: call 911</span></h3>
+            <ul>
+              <li><span data-sc="sc.hypo.1">Shivering, tiredness, confusion, slurred speech, memory loss.</span></li>
+              <li><span data-sc="sc.hypo.2">Babies: bright red, cold skin, very low energy.</span></li>
+              <li><span data-sc="sc.hypo.3">Body temperature below 95°F is an emergency.</span></li>
+            </ul>
+          </section>
+          <section class="card-sec">
+            <h3><span class="n">4</span><span data-sc="sc.food.h">Medicine and food</span></h3>
+            <ul>
+              <li><span data-sc="sc.food.1">Unopened insulin: OK at 59–86°F for up to 28 days. Never use frozen insulin.</span></li>
+              <li><span data-sc="sc.food.2">Fridge food: safe about 4 hours without power. Keep doors closed.</span></li>
+              <li><span data-sc="sc.food.3">Freezer: about 48 hours if full, 24 if half full.</span></li>
+            </ul>
+          </section>
+          <section class="card-sec">
+            <h3><span class="n">5</span><span data-sc="sc.num.h">Important numbers</span></h3>
+            <ul class="card-numbers">
+              <li><span data-sc="sc.num.911">Emergency</span><span class="num tel">911</span></li>
+              <li><span data-sc="sc.num.211">Warming centers and help</span><span class="num tel">2-1-1</span></li>
+              <li><span data-sc="sc.num.contact">My check-in person</span><span class="blank">&nbsp;</span></li>
+              <li><span data-sc="sc.num.power">My power company</span><span class="blank">&nbsp;</span></li>
+            </ul>
+          </section>
+        </div>
+        <p class="card-foot" data-sc="sc.foot">Sources: CDC, FDA, RMI. ColdClock gives general safety information, not medical advice.</p>
+      </article>
+
+      <article class="card-page" lang="es" data-card="es">
+        <div class="card-head"><h2 class="card-h1" data-sc="sc.h1">Seguridad en un apagón de invierno</h2><span class="lang" data-sc="sc.tag">ColdClock, español</span></div>
+        <div class="card-grid">
+          <section class="card-sec co">
+            <h3><span class="n">1</span><span data-sc="sc.co.h">Monóxido de carbono (CO): el asesino silencioso</span></h3>
+            <ul>
+              <li><span data-sc="sc.co.1">Nunca calientes tu casa con el horno de gas, una parrilla o una estufa de campamento.</span></li>
+              <li><span data-sc="sc.co.2">Nunca dejes un carro encendido en el garaje, aunque la puerta esté abierta.</span></li>
+              <li><span data-sc="sc.co.3">Los generadores van AFUERA, a más de 20 pies de puertas y ventanas.</span></li>
+              <li><b data-sc="sc.co.4">¿Dolor de cabeza, mareo, náuseas o confusión? Sal afuera. Llama al 911.</b></li>
+              <li><span data-sc="sc.co.5">Control de Envenenamientos:</span> <span class="num tel">1-800-222-1222</span></li>
+            </ul>
+          </section>
+          <section class="card-sec">
+            <h3><span class="n">2</span><span data-sc="sc.warm.h">Mantente caliente</span></h3>
+            <ul>
+              <li><span data-sc="sc.warm.1">Reúne a todos en un cuarto pequeño. Cubre las ventanas.</span></li>
+              <li><span data-sc="sc.warm.2">Usa varias capas de ropa, gorro y calcetines. Come y toma agua.</span></li>
+              <li><span data-sc="sc.warm.3">64°F es la temperatura mínima segura para personas mayores y bebés.</span></li>
+              <li><span data-sc="sc.warm.4">¿Hace demasiado frío? Ve con amigos, familia o a un centro de calentamiento (2-1-1).</span></li>
+            </ul>
+          </section>
+          <section class="card-sec">
+            <h3><span class="n">3</span><span data-sc="sc.hypo.h">Señales de hipotermia: llama al 911</span></h3>
+            <ul>
+              <li><span data-sc="sc.hypo.1">Temblores, cansancio, confusión, habla arrastrada, pérdida de memoria.</span></li>
+              <li><span data-sc="sc.hypo.2">Bebés: piel roja brillante y fría, muy poca energía.</span></li>
+              <li><span data-sc="sc.hypo.3">Una temperatura del cuerpo menor de 95°F es una emergencia.</span></li>
+            </ul>
+          </section>
+          <section class="card-sec">
+            <h3><span class="n">4</span><span data-sc="sc.food.h">Medicinas y comida</span></h3>
+            <ul>
+              <li><span data-sc="sc.food.1">Insulina sin abrir: está bien entre 59–86°F hasta por 28 días. Nunca uses insulina que se congeló.</span></li>
+              <li><span data-sc="sc.food.2">Comida del refrigerador: segura unas 4 horas sin luz. Mantén las puertas cerradas.</span></li>
+              <li><span data-sc="sc.food.3">Congelador: unas 48 horas si está lleno, 24 si está a la mitad.</span></li>
+            </ul>
+          </section>
+          <section class="card-sec">
+            <h3><span class="n">5</span><span data-sc="sc.num.h">Números importantes</span></h3>
+            <ul class="card-numbers">
+              <li><span data-sc="sc.num.911">Emergencias</span><span class="num tel">911</span></li>
+              <li><span data-sc="sc.num.211">Centros de calentamiento y ayuda</span><span class="num tel">2-1-1</span></li>
+              <li><span data-sc="sc.num.contact">Mi persona de contacto</span><span class="blank">&nbsp;</span></li>
+              <li><span data-sc="sc.num.power">Mi compañía de luz</span><span class="blank">&nbsp;</span></li>
+            </ul>
+          </section>
+        </div>
+        <p class="card-foot" data-sc="sc.foot">Fuentes: CDC, FDA, RMI. ColdClock da información general de seguridad, no consejos médicos.</p>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

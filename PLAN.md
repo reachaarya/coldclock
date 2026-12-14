@@ -217,7 +217,7 @@ coldclock/
 │   ├── strings/es.js
 │   ├── demo.js                demo forecast + demo household
 │   ├── app.js                 wires the app page together (the only file that touches the DOM a lot)
-│   └── landing.js             small: language toggle, live mini-countdown widget
+│   └── landing.js             small: language toggle, live mini-countdown widget; also runs how.html and card.html (print, both languages)
 ├── firmware/
 │   └── coldclock_sensor/coldclock_sensor.ino
 ├── test/

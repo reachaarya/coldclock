@@ -99,3 +99,31 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in)_
 - What I learned: _(fill in)_
+
+## Checkpoint 5: Plan, readings, check-ins, card, how (Dec 13, 2026)
+- Claude Code wrote:
+  - `js/plan.js` (pure, plain-English comment at the top): the 15 plan rules from PLAN 11.1 and their timing, plus grouping into "Right now", "By [time]" and "Later". The plan text is PLAN 11.2 word for word.
+  - `js/checkin.js` (pure, comment at the top): the "I'm OK" message, the `sms:` link, and the `.ics` calendar reminder (CRLF lines, an alarm, UTC times).
+  - Dashboard (`app.html`, `js/app.js`): now laid out like the approved mockup. The plan is a timeline on the right, first on phones; its checkboxes are saved per outage. On the left: the chart, "Make it more accurate", "I'm OK" check-ins and the safety card link.
+    - "Make it more accurate": add or remove readings, see what the app learned about your home's cooling speed, and get the heat-source message for warm readings.
+    - Check-ins: name, phone and interval are saved, with a live message preview, "Text", "Copy" and "Add reminder".
+  - `card.html`: the safety card (PLAN 11.3). Each printed page is in its own language, whatever language the screen is in. "Both languages" prints English then Spanish (2 Letter pages, checked by printing to PDF). `?lang=es` opens it in Spanish, and "Back" returns to the countdown you came from.
+  - `how.html`: the idea, the model (formula, what τ means, the cooling diagram), the worked example, where the numbers come from, the validation table, limitations, sources, and an AI disclosure.
+  - `test/validate.mjs` prints the validation table (PLAN 12.2). `docs/qa.md` lists inputs that trigger each plan rule.
+  - Tests: `plan.test.mjs` (10 tests) and `checkin.test.mjs` (4 tests). The strings test now also covers `card.html` (each language page) and `how.html`. 54 tests pass.
+- Checked (headless Chrome):
+  - **Demo dashboard:** the plan shows Right now / By 12:09 AM (leave) / By 12:20 AM (fridge) / Later (50°F, 40°F).
+  - **Readings:** a 140°F reading is rejected. A 65°F reading taught the app that the demo home cools faster than a typical 1990–2009 home, and the countdown went from 4 h 42 min to 21 min. A 75°F reading showed the heat-source message.
+  - **Check-ins:** the message, SMS link and saved contact all update.
+  - **Pages:** both new pages at 1280px, the dashboard at 390px, and the card printed to PDF.
+- Bug found and fixed: at Checkpoint 4 I assumed the line for households without someone at higher risk was 60°F. PLAN says 50°F. The lines table no longer lists 50°F twice, and the chart always shows the 64/50/40°F bands.
+- Validation numbers from the real code (`node test/validate.mjs`), as hours above 40°F: 1950s 8.0 (RMI 8), 1980s 23.1 (23), 2009 code 44.9 (45), Zero Energy Ready 60.9 (61), Passive House 151.2 (152). These match because τ was derived from RMI's numbers. how.html says so.
+- Decisions Claude made (check these):
+  - **landing.js runs the card and how pages too:** to avoid adding a file PLAN doesn't list, `landing.js` also runs `how.html` and `card.html` (PLAN section 5 updated).
+  - **Generated pages:** `card.html` and `how.html` were generated from the string tables, so their fallback text can't drift (the strings test enforces it).
+  - **Sources:** the Austin after-action report link now returns 404, so it isn't listed. The two CDC links block automated checks; please click them once.
+  - **AI disclosure:** how.html states the facts (built with Claude Code from a written plan, one approved checkpoint at a time) and links to this log. PLAN 7.5 asks for your own words here, so add a sentence or two.
+  - **Demo:** readings and plan ticks live in memory only, so trying the demo never touches your own saved data.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_

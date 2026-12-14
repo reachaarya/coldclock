@@ -17,6 +17,8 @@ import { isZip, lookupZip, myLocation } from "./geo.js";
 import { getForecast } from "./forecast.js";
 import { coldAlerts } from "./alerts.js";
 import { renderChart } from "./chart.js";
+import { buildPlan, groupPlan } from "./plan.js";
+import { checkinMessage, smsLink, buildIcs } from "./checkin.js";
 
 const H = 3600;
 const root = document.documentElement;
@@ -56,7 +58,7 @@ toggle.addEventListener("click", () => {
   setLang(getLang() === "en" ? "es" : "en");
   syncToggle();
   if (view === "setup") { showPlace(); updateProgress(); }
-  if (view === "dash") renderDash({ chart: true });
+  if (view === "dash") { planSig = ""; rdSig = ""; renderDash({ chart: true }); }
 });
 
 /* ================= views ================= */
@@ -332,11 +334,11 @@ $("retry-btn").addEventListener("click", () => { renderLoading(); loadForecast()
 
 function startDashboard() {
   clearInterval(ticker);
-  lastChartAt = 0; lastParts = null;
+  lastChartAt = 0; lastParts = null; planSig = ""; rdSig = "";
   if (DEMO) {
     const base = demoInput(nowS()); // the demo outage start is fixed when the page opens
     dash = {
-      demo: true, series: base.outdoor, fetchedAt: null, offline: false, alerts: [],
+      demo: true, series: base.outdoor, fetchedAt: null, offline: false, alerts: [], readings: [], planDone: [],
       setup: { mode: "outage", outageStart: base.outageStart, setpointF: base.setpointF, homeType: base.homeType, household: base.household, placeName: null },
     };
     show("dash");
@@ -409,7 +411,7 @@ function renderLoading() {
   $("cd-offline").hidden = true;
   $("cd-error").hidden = true;
   $("leave-card").hidden = true;
-  $("chart-card").hidden = true;
+  $("dash-body").hidden = true;
 }
 
 function renderError() {
@@ -454,12 +456,12 @@ function renderDash({ chart = false } = {}) {
   if (!dash?.series) { if (dash && !dash.demo) renderLoading(); return; }
   const now = nowS();
   const s = dash.setup;
-  const measured = s.mode === "outage" && !dash.demo ? load("readings", []) : [];
+  const measured = s.mode === "outage" ? getReadings() : [];
   let r;
   try {
     r = estimate({
       now, mode: s.mode, outageStart: s.outageStart, setpointF: s.setpointF,
-      measured: Array.isArray(measured) ? measured : [],
+      measured,
       homeType: s.homeType, household: s.household, outdoor: dash.series,
     });
   } catch {
@@ -537,24 +539,24 @@ function renderDash({ chart = false } = {}) {
     $("lc-text").textContent = t(leave ? "lc.leaveText" : "lc.text");
   }
 
-  // other lines table
-  const rows = [[line, hours], [50, r.hoursTo.moderate], [40, r.hoursTo.severe]].map(([v, h]) => {
+  // the temperature lines table (64°F only matters when someone at higher risk is home)
+  const lineRows = line === 64 ? [[64, hours], [50, r.hoursTo.moderate], [40, r.hoursTo.severe]] : [[50, r.hoursTo.moderate], [40, r.hoursTo.severe]];
+  const rows = lineRows.map(([v, h]) => {
     const tr = el("tr");
     const th = el("th");
     th.scope = "row";
-    th.append(el("span", "num", `${v}°F`), t(v === 50 ? "lines.50" : v === 40 ? "lines.40" : `lines.${v}`));
+    th.append(el("span", "num", `${v}°F`), t(`lines.${v}`));
     tr.append(th, el("td", "", h === null ? t("lines.never") : h === 0 ? t("lines.now") : formatClock(now + h * H, now)));
     return tr;
   });
   $("lines-body").replaceChildren(...rows);
-  $("cd-why").textContent = t(line === 64 ? "chart.why64" : "chart.why60");
+  $("cd-why").textContent = t(line === 64 ? "chart.why64" : "chart.why50");
   $("credit-real").hidden = dash.demo;
   $("credit-demo").hidden = !dash.demo;
   $("key-readings").hidden = !r.readings.length;
 
   // the chart: redrawn on load, on language change, and every 5 minutes
-  const card2 = $("chart-card");
-  card2.hidden = false;
+  $("dash-body").hidden = false;
   if (chart || now - lastChartAt >= 300) {
     lastChartAt = now;
     const c = renderChart({ r, now, outdoor: dash.series, readings: r.readings, setpointF: r.anchor.tempF });
@@ -562,6 +564,11 @@ function renderDash({ chart = false } = {}) {
     $("chart").querySelectorAll(".past").forEach((p) => p.style.setProperty("--len", Math.ceil(p.getTotalLength()) + 1));
     revealChart();
   }
+
+  renderPlan(r, now);
+  renderReadings(r);
+  renderCheckin();
+  $("card-link").href = `./card.html?lang=${getLang()}`;
 
   // remember the last result, for offline display later
   if (!dash.demo) save("last", { savedAt: now, hoursToLine: hours, line, level, nowTempF: r.nowTempF, placeName: s.placeName });
@@ -600,6 +607,221 @@ function renderAlerts() {
     return div;
   }));
 }
+
+/* ================= the plan (js/plan.js decides what and when; this draws it) ================= */
+// Which steps are ticked off, per outage, so a new outage starts with a fresh list.
+const planKey = () => String(dash.setup.mode === "outage" ? dash.setup.outageStart : "prepare");
+function planDone() {
+  if (dash.demo) return dash.planDone || [];
+  const all = load("plan-done", {});
+  return Array.isArray(all?.[planKey()]) ? all[planKey()] : [];
+}
+function setDone(id, on) {
+  const ids = new Set(planDone());
+  if (on) ids.add(id); else ids.delete(id);
+  if (dash.demo) { dash.planDone = [...ids]; return; }
+  save("plan-done", { [planKey()]: [...ids] }); // only the current outage is kept
+}
+
+let planSig = "";
+function renderPlan(r, now) {
+  const s = dash.setup;
+  const groups = groupPlan(buildPlan(r, { household: s.household, mode: s.mode, outageStart: s.outageStart, now }));
+  const clock = (atH) => formatClock(now + atH * H, now);
+  // Rebuild only when the steps or their clock times change, so ticking boxes and keyboard
+  // focus aren't disturbed every 30 seconds. The "in about ..." text is refreshed in place.
+  const sig = getLang() + JSON.stringify(groups.map((g) => [g.kind, clock(g.atH), g.items.map((i) => [i.id, clock(i.atH)])]));
+  if (sig !== planSig) {
+    planSig = sig;
+    const done = new Set(planDone());
+    $("plan").replaceChildren(...groups.map((g) => {
+      const li = el("li", `tl-group${g.kind === "now" ? " is-now" : ""}`);
+      const when = el("p", "tl-when");
+      if (g.kind === "now") when.append(t("plan.now"));
+      else if (g.kind === "later") when.append(t("plan.later"), " ", el("span", "rel", t("plan.laterSub")));
+      else {
+        const rel = el("span", "rel");
+        rel.dataset.atH = String(g.atH);
+        rel.dataset.at = String(now + g.atH * H);
+        when.append(t("plan.by", { time: clock(g.atH) }), " ", rel);
+      }
+      const ul = el("ul", "plan-list");
+      for (const item of g.items) {
+        const row = el("li", `plan-item ${{ danger: "danger", warn: "warn", watch: "watch", info: "" }[item.level]}`.trim());
+        const box = el("input");
+        box.type = "checkbox";
+        box.id = `p-${item.id}`;
+        box.checked = done.has(item.id);
+        box.addEventListener("change", () => setDone(item.id, box.checked));
+        const label = el("label");
+        label.htmlFor = box.id;
+        if (item.level === "danger") {
+          const tag = el("span", "tag urgent");
+          tag.innerHTML = svg(ICON.warning);
+          tag.append(t("plan.urgent"));
+          label.append(tag);
+        }
+        if (g.kind === "later") label.append(el("span", "when", clock(item.atH)), " ");
+        const text = t(item.textKey);
+        const m = text.match(/^(.+?[.:])\s([\s\S]*)$/); // first sentence in bold
+        label.append(el("span", "lead", m ? m[1] : text));
+        if (m) label.append(" ", m[2]);
+        row.append(box, label);
+        ul.append(row);
+      }
+      li.append(when, ul);
+      return li;
+    }));
+  }
+  $("plan").querySelectorAll(".rel[data-at]").forEach((rel) => {
+    rel.textContent = t("plan.in", { duration: formatDuration(Math.max(0, (Number(rel.dataset.at) - now) / H)) });
+  });
+}
+
+/* ================= readings: "Make it more accurate" ================= */
+function getReadings() {
+  if (dash.demo) return dash.readings || [];
+  const list = load("readings", []);
+  return Array.isArray(list) ? list.filter((x) => Number.isFinite(x?.t) && Number.isFinite(x?.tempF)) : [];
+}
+function setReadings(list) {
+  if (dash.demo) dash.readings = list;
+  else save("readings", list);
+}
+
+$("rd-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = $("rd-input");
+  const v = parseTemp(input.value);
+  if (v === null || v < 20 || v > 90) {
+    showError("rd-err", input, t("err.measured"));
+    input.focus();
+    return;
+  }
+  $("rd-err").hidden = true;
+  input.removeAttribute("aria-invalid");
+  setReadings([...getReadings(), { t: nowS(), tempF: Math.round(v * 10) / 10, source: "manual" }]);
+  input.value = "";
+  rdSig = "";
+  renderDash({ chart: true });
+});
+
+let rdSig = "";
+function renderReadings(r) {
+  const s = dash.setup;
+  $("readings").hidden = s.mode !== "outage";
+  if (s.mode !== "outage") return;
+  const list = getReadings().sort((a, b) => a.t - b.t);
+  const now = nowS();
+
+  // what we learned (PLAN 10.4)
+  const learned = $("rd-learned");
+  if (r.tauSource === "preset") {
+    learned.textContent = t("tau.preset");
+  } else {
+    const speed = r.tau < r.tauPreset * 0.9 ? "tau.faster" : r.tau > r.tauPreset * 1.1 ? "tau.slower" : "tau.same";
+    const [before, after] = t("tau.learned", { speed: "\u0000", home: t(`home.${s.homeType}`) }).split("\u0000");
+    learned.replaceChildren(before, el("b", "", t(speed)), after);
+    if (r.tauSource === "fittedMany") learned.append(" ", t("tau.fromN", { n: r.readings.length }));
+  }
+
+  // a reading warmer than the thermostat setting
+  const warm = $("rd-warm");
+  const latest = list[list.length - 1];
+  warm.hidden = !(latest && latest.tempF > s.setpointF);
+  if (!warm.hidden) { warm.innerHTML = svg(ICON.warning); warm.append(el("span", "", t("rd.warm"))); }
+
+  const sig = getLang() + JSON.stringify(list.map((x) => [x.t, x.tempF, formatClock(x.t, now)]));
+  if (sig === rdSig) return;
+  rdSig = sig;
+  $("rd-list").replaceChildren(...list.map((x) => {
+    const li = el("li");
+    const time = formatClock(x.t, now);
+    const btn = el("button", "", "\u00d7");
+    btn.type = "button";
+    btn.setAttribute("aria-label", t("rd.remove", { time }));
+    btn.addEventListener("click", () => {
+      setReadings(getReadings().filter((y) => !(y.t === x.t && y.tempF === x.tempF)));
+      rdSig = "";
+      renderDash({ chart: true });
+      $("rd-input").focus();
+    });
+    li.append(el("span", "num", time), el("span", "num", `${x.tempF.toFixed(1)}°F`), btn);
+    return li;
+  }));
+}
+
+/* ================= "I'm OK" check-ins (text from js/checkin.js) ================= */
+const chk = { name: $("chk-name"), phone: $("chk-phone"), every: $("chk-every") };
+{
+  const c = load("contact", {}) || {};
+  chk.name.value = c.name || "";
+  chk.phone.value = c.phone || "";
+  chk.every.value = String([2, 3, 4, 6].includes(c.everyH) ? c.everyH : 3);
+}
+const contact = () => ({ name: chk.name.value.trim(), phone: chk.phone.value.trim(), everyH: Number(chk.every.value) || 3 });
+for (const input of Object.values(chk)) {
+  input.addEventListener("input", () => { save("contact", contact()); renderCheckin(); });
+  input.addEventListener("change", () => { save("contact", contact()); renderCheckin(); });
+}
+
+function currentMessage() {
+  const r = dash?.r;
+  const now = nowS();
+  const { everyH } = contact();
+  const next = formatClock(now + everyH * H, now);
+  const time = formatClock(now, now);
+  const h = r?.hoursTo.line;
+  const counting = r && dash.setup.mode === "outage" && !r.mildWeather && h !== null && h > 0;
+  return checkinMessage(t, counting
+    ? { time, temp: Math.round(r.nowTempF), left: formatDuration(h), line: r.line, next }
+    : { time, next });
+}
+
+function renderCheckin() {
+  [...chk.every.options].forEach((o) => { o.textContent = t("chk.hours", { n: o.value }); });
+  const msg = currentMessage();
+  $("chk-preview").textContent = msg;
+  $("chk-sms").href = smsLink(contact().phone, msg);
+}
+
+$("chk-copy").addEventListener("click", async () => {
+  const btn = $("chk-copy");
+  const msg = currentMessage();
+  try {
+    await navigator.clipboard.writeText(msg);
+  } catch {
+    // no clipboard access: select the text so it can be copied by hand
+    const range = document.createRange();
+    range.selectNodeContents($("chk-preview"));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    return;
+  }
+  btn.textContent = t("chk.copied");
+  setTimeout(() => { btn.textContent = t("chk.copy"); }, 2000);
+});
+
+$("chk-ics").addEventListener("click", () => {
+  const { name, everyH } = contact();
+  const now = nowS();
+  const ics = buildIcs({
+    uid: (crypto.randomUUID?.() || Math.random().toString(36).slice(2)),
+    nowS: now,
+    startS: now + everyH * H,
+    summary: name ? t("chk.icsSummary", { name }) : t("chk.icsSummaryNoName"),
+    description: t("chk.icsDesc"),
+    alarm: name ? t("chk.icsAlarm", { name }) : t("chk.icsAlarmNoName"),
+  });
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  const a = el("a");
+  a.href = url;
+  a.download = "coldclock-checkin.ics";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 
 /* ================= start ================= */
 if (DEMO) {

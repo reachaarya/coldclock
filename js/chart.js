@@ -4,7 +4,7 @@
 // next 1 to 3 days. Inside temperature is the thick line (solid = what already happened,
 // dashed = the forecast), the shaded band is the likely range (the fast- and slow-cooling runs),
 // and the thin dashed blue line is the outdoor forecast. The background is tinted by danger:
-// warm above the safe line, then "too cold for some", "cold" (below 50°F) and "severe cold"
+// warm above 64°F, then "too cold for some", "cold" (below 50°F) and "severe cold"
 // (below 40°F). A dot marks where the inside line crosses the safe line.
 //
 // The SVG uses a fixed 720 x 320 coordinate box and scales to any width, so it never needs
@@ -88,8 +88,8 @@ export function renderChart({ r, now, outdoor, readings = [], setpointF }) {
 
   // ---- background bands
   const bands = [
-    [yMax, line, "warm", null],
-    [line, THRESHOLDS.moderate, "frost", line === THRESHOLDS.vulnerable ? "chart.band.frost64" : "chart.band.frost60"],
+    [yMax, THRESHOLDS.vulnerable, "warm", null],
+    [THRESHOLDS.vulnerable, THRESHOLDS.moderate, "frost", "chart.band.frost"],
     [THRESHOLDS.moderate, THRESHOLDS.severe, "cold", "chart.band.cold"],
     [THRESHOLDS.severe, yMin, "danger", "chart.band.danger"],
   ];
@@ -113,7 +113,7 @@ export function renderChart({ r, now, outdoor, readings = [], setpointF }) {
     const hr = d.getHours();
     const x = f(X(ti));
     const minor = hr % 12 !== 0 ? " x-minor" : "";
-    const day = hr === 0 ? `<tspan x="${x}" dy="20">${esc(dayLabel(ti))}</tspan>` : "";
+    const day = hr === 0 ? `<tspan x="${x}" dy="1.1em">${esc(dayLabel(ti))}</tspan>` : "";
     o.push(`<line class="grid" x1="${x}" x2="${x}" y1="${PAD.t}" y2="${bottom}"/><text class="ax${minor}" x="${x}" y="${bottom + 20}" text-anchor="middle"><tspan>${esc(hourLabel(ti))}</tspan>${day}</text>`);
   }
 
@@ -125,7 +125,7 @@ export function renderChart({ r, now, outdoor, readings = [], setpointF }) {
   for (const p of readings) if (p.t >= x0) o.push(`<circle class="reading" cx="${f(X(p.t))}" cy="${f(Y(p.tempF))}" r="5"/>`);
 
   // ---- threshold lines with labels at the right edge
-  for (const v of [line, THRESHOLDS.moderate, THRESHOLDS.severe]) {
+  for (const v of [THRESHOLDS.vulnerable, THRESHOLDS.moderate, THRESHOLDS.severe]) {
     if (v <= yMin || v >= yMax) continue;
     o.push(`<line class="th" x1="${PAD.l}" x2="${W - PAD.r}" y1="${f(Y(v))}" y2="${f(Y(v))}"/><text class="ax th-l halo" x="${W - PAD.r - 4}" y="${f(Y(v) - 5)}" text-anchor="end">${v}°F</text>`);
   }

@@ -153,3 +153,40 @@ body.landing { background: var(--bg); }
 
 /* sections that receive focus after a header link: no ring on the whole section */
 [tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+/* ---------- how.html: a long read, so one calm column ---------- */
+.doc-head { max-width: 46rem; }
+.doc-toc ul { list-style: none; padding: 0; margin-top: var(--sp-6); display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.doc-toc a {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--r-pill);
+  border: 1px solid var(--night-line); color: var(--night-text); font-size: var(--fs-sm); font-weight: 500; text-decoration: none;
+  transition: background-color var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) { .doc-toc a:hover { background: rgba(255, 255, 255, 0.08); } }
+.doc { max-width: 46rem; padding: var(--sp-7) 0 var(--sp-6); }
+.doc-sec + .doc-sec { margin-top: var(--sp-8); padding-top: var(--sp-7); border-top: 1px solid var(--hairline); }
+.doc-sec h2 { font-size: clamp(1.67rem, 4vw, 2.2rem); font-weight: 400; letter-spacing: -0.03em; margin-bottom: var(--sp-4); }
+.doc-sec h3 { font-size: var(--fs-lg); font-weight: 600; margin: var(--sp-7) 0 var(--sp-3); }
+.doc-sec p { color: var(--text-2); }
+.doc-sec p + p { margin-top: var(--sp-3); }
+.doc-sec .diagram { margin: var(--sp-6) 0 0; }
+.formula {
+  margin: var(--sp-4) 0; padding: var(--sp-4) var(--sp-5); border-radius: var(--r-md); background: var(--sunken);
+  color: var(--ink) !important; font-size: clamp(1.06rem, 3vw, 1.3rem); font-weight: 500; letter-spacing: -0.01em;
+}
+.doc-note { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--muted) !important; }
+.doc-callout { margin-top: var(--sp-5); padding: var(--sp-4) var(--sp-5); border-left: 3px solid var(--amber); background: var(--band-warm); border-radius: 0 var(--r-md) var(--r-md) 0; color: var(--ink) !important; }
+.doc-table { width: 100%; border-collapse: collapse; margin-top: var(--sp-5); font-variant-numeric: tabular-nums; }
+.doc-table caption { text-align: left; font-weight: 600; margin-bottom: var(--sp-2); }
+.doc-table th, .doc-table td { padding: var(--sp-3) var(--sp-3) var(--sp-3) 0; border-top: 1px solid var(--hairline); text-align: left; vertical-align: top; font-weight: 400; }
+.doc-table thead th { color: var(--muted); font-size: var(--fs-sm); font-weight: 500; border-top: 0; }
+.doc-table tbody th { font-weight: 600; color: var(--ink); }
+.doc-table td { color: var(--text-2); }
+.doc-table .num { text-align: right; white-space: nowrap; }
+.doc-table td.num { color: var(--ink); font-weight: 500; }
+.ex-table { max-width: 22rem; }
+.doc-list { padding-left: 1.2em; display: grid; gap: var(--sp-3); color: var(--text-2); }
+.doc-list.sources a { color: var(--brand); }
+@media (max-width: 560px) { .doc-table { font-size: var(--fs-sm); } }
+.doc-head .page-title { font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
+.doc-head .page-intro { margin-top: var(--sp-4); color: var(--night-text-2); font-size: 1.11rem; max-width: 44rem; }
