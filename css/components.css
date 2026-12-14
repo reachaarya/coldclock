@@ -327,3 +327,9 @@ html.lite .site-header { background: var(--night-glass-solid); backdrop-filter: 
 .site-header > nav .site-nav { margin-inline: 0; }
 @media (max-width: 899px) { .site-header > nav { display: none; } }
 @media (min-width: 900px) { .site-header > nav + .header-actions { margin-left: 0; } }
+/* Header links sit at the true center of the bar (not just the gap between logo and buttons). */
+@media (max-width: 1023px) { .site-header > nav { display: none; } }
+@media (min-width: 1024px) {
+  .site-header > nav { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }
+  .site-header > nav + .header-actions { margin-left: auto; }
+}
