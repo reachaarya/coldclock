@@ -143,20 +143,66 @@ if (reduceMotion() || !("IntersectionObserver" in window)) {
   revealTargets.forEach((el) => io.observe(el));
 }
 
-/* ---------- 4. header links glide to their section ---------- */
+/* ---------- 4. header links glide to their section ----------
+   We animate the scroll ourselves (requestAnimationFrame + an ease-in-out curve) instead of
+   using the browser's smooth scrollIntoView, which can be cancelled part-way when focus moves.
+   Focus and the address bar are updated only after we arrive. If the person scrolls, taps or
+   presses a key during the glide, we stop and let them take over. */
+let glide = null; // the scroll animation in progress, if any
+
+function stopGlide() {
+  if (glide) { cancelAnimationFrame(glide.raf); glide = null; }
+}
+["wheel", "touchstart", "keydown", "mousedown"].forEach((type) =>
+  addEventListener(type, (e) => { if (glide && !(type === "mousedown" && e.target.closest?.('a[href^="#"]'))) stopGlide(); }, { passive: true }));
+
+function targetY(el) {
+  const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0; // room for the floating header
+  const max = root.scrollHeight - innerHeight;
+  return Math.max(0, Math.min(max, el.getBoundingClientRect().top + scrollY - pad));
+}
+
+function arrive(target, id) {
+  if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target.focus({ preventScroll: true });
+  try { if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`); } catch { /* address bar update is optional */ }
+}
+
+function glideTo(target, id) {
+  stopGlide();
+  const from = scrollY;
+  const to = targetY(target);
+  const distance = to - from;
+  if (reduceMotion() || Math.abs(distance) < 2) {
+    scrollTo({ top: to, behavior: "instant" });
+    arrive(target, id);
+    return;
+  }
+  // Longer trips take a little longer, between 450 and 1000 ms.
+  const duration = Math.min(1000, Math.max(450, 300 + Math.abs(distance) * 0.35));
+  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2); // ease-in-out cubic
+  const start = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - start) / duration);
+    scrollTo({ top: from + distance * ease(k), behavior: "instant" });
+    if (k < 1) { glide.raf = requestAnimationFrame(step); return; }
+    glide = null;
+    // Content can shift while fonts or reveals settle; land exactly on the section.
+    scrollTo({ top: targetY(target), behavior: "instant" });
+    arrive(target, id);
+  };
+  glide = { raf: requestAnimationFrame(step) };
+  // If the browser isn't drawing frames (background tab), don't leave the person stranded.
+  setTimeout(() => { if (glide && scrollY === from) { stopGlide(); scrollTo({ top: to, behavior: "instant" }); arrive(target, id); } }, 250);
+}
+
 document.querySelectorAll('a[href^="#"]').forEach((link) => {
   link.addEventListener("click", (e) => {
     const id = link.getAttribute("href").slice(1);
     const target = id && document.getElementById(id);
     if (!target) return;
     e.preventDefault();
-    // Show the section right away (don't make people wait for a reveal on arrival).
-    target.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
-    if (target.classList.contains("reveal")) target.classList.add("is-in");
-    target.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
-    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-    target.focus({ preventScroll: true });
-    history.pushState(null, "", `#${id}`);
+    glideTo(target, id);
   });
 });
 
