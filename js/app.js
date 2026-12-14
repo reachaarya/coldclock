@@ -1,0 +1,612 @@
+// The app page (app.html). It has two views:
+// 1. Setup: 7 questions about the home. Saved in storage (cc:setup) so it's asked only once.
+// 2. Dashboard: looks up the forecast for the saved place, runs the estimator (js/estimate.js),
+//    and shows the countdown, the "leave by" card, the temperature lines and the chart.
+//    The countdown re-runs every 30 seconds against the clock, so it really counts down.
+// app.html?demo=1 shows the dashboard with the made-up Plano freeze from js/demo.js and never
+// calls any API, so it works with no internet.
+//
+// Everything the person sees comes from js/strings (English / Spanish). Text from outside
+// services (place names, weather alerts) is always inserted as plain text, never as HTML.
+
+import { estimate, isVulnerable } from "./estimate.js";
+import { demoInput } from "./demo.js";
+import { load, save } from "./store.js";
+import { t, getLang, setLang, applyStrings, splitDuration, formatDuration, formatClock } from "./i18n.js";
+import { isZip, lookupZip, myLocation } from "./geo.js";
+import { getForecast } from "./forecast.js";
+import { coldAlerts } from "./alerts.js";
+import { renderChart } from "./chart.js";
+
+const H = 3600;
+const root = document.documentElement;
+root.classList.add("js");
+const $ = (id) => document.getElementById(id);
+const nowS = () => Math.floor(Date.now() / 1000);
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("lite");
+const DEMO = new URLSearchParams(location.search).get("demo") === "1";
+
+const ICON = {
+  calm: '<path d="M5 12l5 5 9-10"/>',
+  watch: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>',
+  warning: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+  act: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z"/><path d="M12 8v5M12 16v.5"/>',
+  ok: '<path d="M5 12l5 5 9-10"/>',
+  error: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/>',
+  offline: '<path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M12 19v.5"/><path d="M3 3l18 18"/>',
+};
+const svg = (paths) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+const CHIP = { calm: "calm", watch: "watch", warning: "warn", act: "act" };
+const PANEL = { calm: "lvl-calm", watch: "lvl-watch", warning: "lvl-warn", act: "lvl-act" };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+/* ================= words ================= */
+const toggle = $("lang-toggle");
+const syncToggle = () => { toggle.lang = getLang() === "en" ? "es" : "en"; };
+root.lang = getLang();
+applyStrings();
+syncToggle();
+toggle.addEventListener("click", () => {
+  setLang(getLang() === "en" ? "es" : "en");
+  syncToggle();
+  if (view === "setup") { showPlace(); updateProgress(); }
+  if (view === "dash") renderDash({ chart: true });
+});
+
+/* ================= views ================= */
+let view = null;
+
+function show(name) {
+  const swap = () => {
+    $("view-setup").hidden = name !== "setup";
+    $("view-dash").hidden = name !== "dash";
+    $("status").hidden = name !== "dash" || !dash?.r;
+    $("edit-btn").hidden = name !== "dash" || DEMO;
+    $("demo-link").hidden = name !== "setup" || DEMO;
+    $("own-link").hidden = !DEMO;
+    $("head-demo").hidden = !DEMO;
+    view = name;
+    scrollTo({ top: 0, behavior: "instant" });
+  };
+  if (view && document.startViewTransition && !reduceMotion()) document.startViewTransition(swap);
+  else swap();
+}
+
+const onScroll = () => root.toggleAttribute("data-scrolled", scrollY > 24);
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+/* ================= setup ================= */
+const form = $("setup-form");
+const zipInput = $("zip");
+const zipMsg = $("zip-msg");
+let place = null;        // { lat, lon, placeName, zip } once we know where the home is
+let zipLookup = null;    // { zip, promise } for the lookup in progress
+let zipError = null;     // "notFound" | "network" from the last failed lookup
+
+const pad = (n) => String(n).padStart(2, "0");
+function toLocalInput(unixS) {
+  const d = new Date(unixS * 1000);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function fromLocalInput(value) {
+  const ms = new Date(value).getTime(); // "YYYY-MM-DDTHH:MM" is read as local time
+  return Number.isFinite(ms) ? Math.floor(ms / 1000) : null;
+}
+
+function setMsg(kind, text, icon) {
+  zipMsg.className = `place-msg ${kind}`;
+  zipMsg.innerHTML = icon ? svg(icon) : "";
+  zipMsg.append(document.createTextNode(text));
+}
+
+function showPlace() {
+  const name = place ? place.placeName || t("setup.yourLocation") : "";
+  $("dock-place").textContent = name;
+  if (place) setMsg("ok", name, ICON.ok);
+  else if (zipError && isZip(zipInput.value)) setMsg("bad", t(zipError === "network" ? "err.zipNetwork" : "err.zipNotFound"), ICON.error);
+}
+
+function startLookup(zip) {
+  zipError = null;
+  setMsg("", t("setup.looking"));
+  const promise = lookupZip(zip)
+    .then((res) => { if (zipInput.value === zip) place = { ...res, zip }; })
+    .catch((e) => { if (zipInput.value === zip) { place = null; zipError = e.code || "notFound"; } })
+    .finally(() => { if (zipInput.value === zip) { showPlace(); updateProgress(); } });
+  zipLookup = { zip, promise };
+  return promise;
+}
+
+zipInput.addEventListener("input", () => {
+  const digits = zipInput.value.replace(/\D/g, "").slice(0, 5);
+  if (digits !== zipInput.value) zipInput.value = digits;
+  zipInput.removeAttribute("aria-invalid");
+  if (place?.zip && place.zip !== digits) place = null;
+  if (isZip(digits) && place?.zip !== digits) startLookup(digits);
+  else if (!isZip(digits) && !place) { zipError = null; zipMsg.textContent = ""; $("dock-place").textContent = ""; }
+  updateProgress();
+});
+
+$("geo-btn").addEventListener("click", () => {
+  setMsg("", t("setup.locating"));
+  myLocation()
+    .then(({ lat, lon }) => {
+      place = { lat, lon, placeName: null, zip: null };
+      zipInput.value = "";
+      zipInput.removeAttribute("aria-invalid");
+      zipError = null;
+    })
+    .catch(() => setMsg("bad", t("err.geo"), ICON.error))
+    .finally(() => { if (place) showPlace(); updateProgress(); });
+});
+
+// power out / preparing: the "when" and "inside now" questions only apply during an outage
+function syncMode() {
+  const outage = form.mode.value === "outage";
+  form.querySelectorAll("[data-outage-only]").forEach((q) => { q.hidden = !outage; });
+}
+form.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", () => { syncMode(); updateProgress(); }));
+
+function syncSince() {
+  const other = form.since.value === "other";
+  $("since-at-field").hidden = !other;
+  $("since-at").max = toLocalInput(nowS());
+}
+form.querySelectorAll('input[name="since"]').forEach((r) => r.addEventListener("change", syncSince));
+
+// thermostat stepper
+const setpoint = $("setpoint");
+function stepSetpoint(d) {
+  const v = Math.round(Number(setpoint.value));
+  setpoint.value = String(Math.min(85, Math.max(50, Number.isFinite(v) ? v + d : 68)));
+  updateProgress();
+}
+$("sp-down").addEventListener("click", () => stepSetpoint(-1));
+$("sp-up").addEventListener("click", () => stepSetpoint(1));
+
+const parseTemp = (s) => {
+  const v = parseFloat(String(s).replace(",", ".").trim());
+  return Number.isFinite(v) ? v : null;
+};
+
+// progress: which questions have an answer
+function answered(q) {
+  switch (q.dataset.q) {
+    case "where": return Boolean(place);
+    case "out": return true;
+    case "when": return form.since.value !== "" && (form.since.value !== "other" || $("since-at").value !== "");
+    case "heat": { const v = parseTemp(setpoint.value); return v !== null && v >= 50 && v <= 85; }
+    case "inside": { const v = parseTemp($("measured").value); return v !== null && v >= 20 && v <= 90; }
+    case "home": return form.home.value !== "";
+    case "who": return [...form.querySelectorAll(".choices input[type=checkbox]")].some((c) => c.checked);
+    default: return false;
+  }
+}
+function updateProgress() {
+  const qs = [...form.querySelectorAll(".setup-q")].filter((q) => !q.hidden);
+  const bar = $("progress");
+  if (bar.children.length !== qs.length) bar.replaceChildren(...qs.map(() => el("li")));
+  let n = 0;
+  qs.forEach((q, i) => {
+    const done = answered(q);
+    q.classList.toggle("is-done", done);
+    bar.children[i].classList.toggle("done", done);
+    if (done) n++;
+  });
+  $("progress-text").textContent = t("setup.progress", { n, total: qs.length });
+}
+form.addEventListener("input", updateProgress);
+form.addEventListener("change", updateProgress);
+
+function fillSetup(s) {
+  place = null; zipError = null;
+  zipMsg.textContent = "";
+  if (s) {
+    zipInput.value = s.zip || "";
+    if (Number.isFinite(s.lat)) place = { lat: s.lat, lon: s.lon, placeName: s.placeName, zip: s.zip || null };
+    form.querySelector(`input[name="mode"][value="${s.mode === "prepare" ? "prepare" : "outage"}"]`).checked = true;
+    if (s.mode === "outage" && Number.isFinite(s.outageStart)) {
+      form.querySelector('input[name="since"][value="other"]').checked = true;
+      $("since-at").value = toLocalInput(s.outageStart);
+    }
+    setpoint.value = String(s.setpointF ?? 68);
+    const home = form.querySelector(`input[name="home"][value="${s.homeType}"]`);
+    if (home) home.checked = true;
+    for (const k of ["older", "baby", "medical", "insulin", "pets"]) form.elements[k].checked = Boolean(s.household?.[k]);
+  }
+  $("measured").value = "";
+  const btn = $("submit-btn");
+  btn.dataset.i18n = s ? "setup.update" : "setup.submit";
+  btn.textContent = t(btn.dataset.i18n);
+  syncMode(); syncSince(); showPlace(); updateProgress();
+}
+
+function showError(id, input, text) {
+  const p = $(id);
+  p.hidden = false;
+  p.innerHTML = svg(ICON.error);
+  p.append(document.createTextNode(text));
+  input?.setAttribute("aria-invalid", "true");
+}
+function clearErrors() {
+  for (const id of ["since-err", "sp-err", "in-err"]) $(id).hidden = true;
+  form.querySelectorAll("[aria-invalid]").forEach((i) => i.removeAttribute("aria-invalid"));
+}
+
+function setBusy(busy) {
+  const btn = $("submit-btn");
+  btn.toggleAttribute("disabled", busy);
+  btn.setAttribute("aria-busy", String(busy));
+  btn.textContent = t(busy ? "setup.working" : btn.dataset.i18n);
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearErrors();
+  const now = nowS();
+  const invalid = [];
+
+  // 1. where
+  const zip = zipInput.value.trim();
+  if (isZip(zip) && place?.zip !== zip) {
+    setBusy(true);
+    await (zipLookup?.zip === zip ? zipLookup.promise : startLookup(zip));
+    setBusy(false);
+  }
+  if (!place) {
+    setMsg("bad", isZip(zip) ? t(zipError === "network" ? "err.zipNetwork" : "err.zipNotFound") : t("err.zip"), ICON.error);
+    zipInput.setAttribute("aria-invalid", "true");
+    invalid.push(zipInput);
+  }
+
+  // 2-3. outage, and when it started
+  const mode = form.mode.value === "prepare" ? "prepare" : "outage";
+  let outageStart = null;
+  const measuredRaw = $("measured").value.trim();
+  const measured = parseTemp(measuredRaw);
+  if (mode === "outage") {
+    const since = form.since.value;
+    if (since === "other") outageStart = fromLocalInput($("since-at").value);
+    else if (since !== "") outageStart = now - Number(since) * H;
+    const firstChip = form.querySelector('input[name="since"]');
+    if (outageStart === null) { showError("since-err", null, t("err.since")); invalid.push(since === "other" ? $("since-at") : firstChip); }
+    else if (outageStart > now + 60) { showError("since-err", $("since-at"), t("err.sinceFuture")); invalid.push($("since-at")); }
+    else if (now - outageStart > 72 * H && measured === null) {
+      showError("since-err", $("since-at"), t("err.sinceOld"));
+      showError("in-err", $("measured"), t("err.sinceOld"));
+      invalid.push($("measured"));
+    }
+    outageStart = outageStart !== null ? Math.min(outageStart, now) : null;
+  }
+
+  // 4. thermostat
+  const setpointF = parseTemp(setpoint.value);
+  if (setpointF === null || setpointF < 50 || setpointF > 85) { showError("sp-err", setpoint, t("err.setpoint")); invalid.push(setpoint); }
+
+  // 5. inside now (optional)
+  if (mode === "outage" && measuredRaw && (measured === null || measured < 20 || measured > 90)) {
+    showError("in-err", $("measured"), t("err.measured"));
+    invalid.push($("measured"));
+  }
+
+  if (invalid.length) { invalid[0].focus(); return; }
+
+  const setup = {
+    zip: place.zip, lat: place.lat, lon: place.lon, placeName: place.placeName,
+    mode, outageStart, setpointF: Math.round(setpointF),
+    homeType: form.home.value || "older",
+    household: Object.fromEntries(["older", "baby", "medical", "insulin", "pets"].map((k) => [k, form.elements[k].checked])),
+  };
+
+  // Readings belong to one outage: start fresh when the outage start changes.
+  const prev = load("setup");
+  let readings = load("readings", []);
+  if (!Array.isArray(readings) || !prev || prev.outageStart !== setup.outageStart || mode !== "outage") readings = [];
+  if (mode === "outage" && measured !== null) readings.push({ t: now, tempF: Math.round(measured * 10) / 10, source: "manual" });
+  save("readings", readings);
+  save("setup", setup);
+  startDashboard();
+});
+
+/* ================= dashboard ================= */
+let dash = null;       // { demo, setup, series, fetchedAt, offline, alerts, r }
+let ticker = null;
+let lastChartAt = 0;
+let lastParts = null;
+let refreshing = false;
+
+$("edit-btn").addEventListener("click", () => {
+  clearInterval(ticker);
+  fillSetup(load("setup"));
+  show("setup");
+  $("main").focus({ preventScroll: true });
+});
+$("retry-btn").addEventListener("click", () => { renderLoading(); loadForecast(); });
+
+function startDashboard() {
+  clearInterval(ticker);
+  lastChartAt = 0; lastParts = null;
+  if (DEMO) {
+    const base = demoInput(nowS()); // the demo outage start is fixed when the page opens
+    dash = {
+      demo: true, series: base.outdoor, fetchedAt: null, offline: false, alerts: [],
+      setup: { mode: "outage", outageStart: base.outageStart, setpointF: base.setpointF, homeType: base.homeType, household: base.household, placeName: null },
+    };
+    show("dash");
+    renderDash({ chart: true });
+    startTicking();
+    return;
+  }
+  dash = { demo: false, setup: load("setup"), series: null, alerts: [] };
+  show("dash");
+  renderLoading();
+  loadForecast();
+}
+
+async function loadForecast() {
+  const { lat, lon } = dash.setup;
+  try {
+    const f = await getForecast(lat, lon, nowS());
+    Object.assign(dash, { series: f.series, fetchedAt: f.fetchedAt, offline: f.offline });
+  } catch {
+    renderError();
+    return;
+  }
+  renderDash({ chart: true });
+  startTicking();
+  if (!dash.offline) coldAlerts(lat, lon).then((a) => { dash.alerts = a; renderAlerts(); });
+}
+
+function startTicking() {
+  clearInterval(ticker);
+  ticker = setInterval(tick, 30_000);
+}
+function tick() {
+  if (!dash?.series) return;
+  renderDash();
+  // keep the forecast fresh (it's cached for 30 minutes)
+  if (!dash.demo && !refreshing && nowS() - dash.fetchedAt > 30 * 60 && navigator.onLine !== false) {
+    refreshing = true;
+    getForecast(dash.setup.lat, dash.setup.lon, nowS())
+      .then((f) => { Object.assign(dash, { series: f.series, fetchedAt: f.fetchedAt, offline: f.offline }); renderDash({ chart: true }); })
+      .catch(() => {})
+      .finally(() => { refreshing = false; });
+  }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "dash") tick(); });
+
+function setMeta() {
+  const s = dash.setup;
+  const meta = $("cd-meta");
+  meta.replaceChildren();
+  if (dash.demo) meta.append(el("span", "demo-tag", t("widget.demo")));
+  meta.append(el("span", "", dash.demo ? t("dash.demoPlace") : s.placeName || t("setup.yourLocation")));
+  if (s.mode === "outage" && Number.isFinite(s.outageStart)) {
+    const [before, after] = t("dash.since", { time: "\u0000" }).split("\u0000");
+    const span = el("span", "", before);
+    span.append(el("span", "num", formatClock(s.outageStart, nowS())), after);
+    meta.append(span);
+  } else {
+    meta.append(el("span", "", t("dash.preparing")));
+  }
+}
+
+function renderLoading() {
+  setMeta();
+  $("status").hidden = true;
+  $("cd").className = "night-panel on-night";
+  $("cd-label").textContent = t("dash.loading");
+  $("cd-number").hidden = true;
+  $("cd-big").hidden = true;
+  $("cd-lines").replaceChildren();
+  $("cd-offline").hidden = true;
+  $("cd-error").hidden = true;
+  $("leave-card").hidden = true;
+  $("chart-card").hidden = true;
+}
+
+function renderError() {
+  renderLoading();
+  $("cd-label").textContent = "";
+  const big = $("cd-big");
+  big.hidden = false;
+  big.textContent = t("dash.error");
+  $("cd-lines").replaceChildren(el("p", "", t("dash.errorSub")));
+  $("cd-error").hidden = false;
+}
+
+function setNumber(hours) {
+  const num = $("cd-number");
+  num.hidden = false;
+  if (hours === null) {
+    num.classList.add("long");
+    num.textContent = t("dash.long");
+    lastParts = null;
+    return;
+  }
+  const { h, min } = splitDuration(hours);
+  const vals = h === 0 ? [min] : [h, min];
+  const units = h === 0 ? [t("dur.min")] : [t("dur.h"), t("dur.min")];
+  if (num.classList.contains("long") || num.querySelectorAll(".part").length !== vals.length) {
+    num.classList.remove("long");
+    num.replaceChildren(...vals.flatMap((v, i) => [el("span", "part", String(v)), el("span", "u", units[i])]));
+    lastParts = vals;
+    return;
+  }
+  const parts = num.querySelectorAll(".part");
+  num.querySelectorAll(".u").forEach((u, i) => { u.textContent = units[i]; });
+  vals.forEach((v, i) => {
+    if (parts[i].textContent === String(v)) return;
+    parts[i].textContent = String(v);
+    if (lastParts) { parts[i].classList.remove("swap"); void parts[i].offsetWidth; parts[i].classList.add("swap"); }
+  });
+  lastParts = vals;
+}
+
+function renderDash({ chart = false } = {}) {
+  if (!dash?.series) { if (dash && !dash.demo) renderLoading(); return; }
+  const now = nowS();
+  const s = dash.setup;
+  const measured = s.mode === "outage" && !dash.demo ? load("readings", []) : [];
+  let r;
+  try {
+    r = estimate({
+      now, mode: s.mode, outageStart: s.outageStart, setpointF: s.setpointF,
+      measured: Array.isArray(measured) ? measured : [],
+      homeType: s.homeType, household: s.household, outdoor: dash.series,
+    });
+  } catch {
+    renderError();
+    return;
+  }
+  dash.r = r;
+  const hours = r.hoursTo.line;
+  const level = r.level;
+  const line = r.line;
+
+  // level: header chip + panel class (colors only change, 400ms)
+  const chip = $("status");
+  chip.hidden = view !== "dash";
+  chip.className = `status-chip ${CHIP[level]}`;
+  chip.querySelector("svg").innerHTML = ICON[level];
+  const word = t(`level.${level}`);
+  if (chip.querySelector(".lvl").textContent !== word) chip.querySelector(".lvl").textContent = word;
+  $("cd").className = `night-panel on-night ${PANEL[level]}`;
+
+  setMeta();
+  $("cd-error").hidden = true;
+  $("cd-label").textContent = t(s.mode === "prepare" ? "dash.labelPrepare" : "dash.label", { line });
+
+  // the countdown itself
+  const lines = [];
+  const big = $("cd-big");
+  const temp = Math.round(r.nowTempF);
+  const inside = el("p");
+  {
+    const [before, after] = t(`dash.inside.${r.nowSource}`, { temp: "\u0000" }).split("\u0000");
+    inside.append(before, el("span", "num", `${temp}`), after);
+  }
+  if (r.mildWeather) {
+    $("cd-number").hidden = true;
+    big.hidden = false;
+    big.textContent = t("dash.mild");
+    lines.push(el("p", "", t("dash.mildSub", { temp: Math.round(r.minOutdoorF) })));
+  } else if (hours === 0) {
+    $("cd-number").hidden = true;
+    big.hidden = false;
+    big.textContent = t("dash.below", { line });
+    lines.push(inside);
+  } else {
+    big.hidden = true;
+    setNumber(hours);
+    if (hours !== null) {
+      const around = el("p");
+      const [b1, a1] = t("dash.around", { time: "\u0000" }).split("\u0000");
+      around.append(b1, el("span", "num", formatClock(now + hours * H, now)), a1);
+      lines.push(around);
+      const [fast, slow] = r.hoursToRange.line;
+      if (fast !== null) {
+        lines.push(el("p", "", t("dash.range", { from: formatDuration(fast), to: slow === null ? t("dur.long") : formatDuration(slow) })));
+      }
+    }
+    lines.push(inside);
+  }
+  $("cd-lines").replaceChildren(...lines);
+
+  // offline notice
+  const off = $("cd-offline");
+  off.hidden = !dash.offline;
+  if (dash.offline) { off.innerHTML = svg(ICON.offline); off.append(el("span", "", t("dash.offline", { time: formatClock(dash.fetchedAt, now) }))); }
+
+  // the lit window: what to do
+  const card = $("leave-card");
+  card.hidden = r.mildWeather;
+  if (!r.mildWeather) {
+    const leave = isVulnerable(s.household) && r.leaveByH !== null;
+    $("lc-kicker").textContent = t(`lc.kicker.${level}`, { line });
+    $("lc-title").textContent = leave
+      ? (r.leaveByH < 1 / 60 ? t("lc.leaveNow") : t("lc.leaveBy", { time: formatClock(now + r.leaveByH * H, now) }))
+      : t(`lc.title.${level}`);
+    $("lc-text").textContent = t(leave ? "lc.leaveText" : "lc.text");
+  }
+
+  // other lines table
+  const rows = [[line, hours], [50, r.hoursTo.moderate], [40, r.hoursTo.severe]].map(([v, h]) => {
+    const tr = el("tr");
+    const th = el("th");
+    th.scope = "row";
+    th.append(el("span", "num", `${v}°F`), t(v === 50 ? "lines.50" : v === 40 ? "lines.40" : `lines.${v}`));
+    tr.append(th, el("td", "", h === null ? t("lines.never") : h === 0 ? t("lines.now") : formatClock(now + h * H, now)));
+    return tr;
+  });
+  $("lines-body").replaceChildren(...rows);
+  $("cd-why").textContent = t(line === 64 ? "chart.why64" : "chart.why60");
+  $("credit-real").hidden = dash.demo;
+  $("credit-demo").hidden = !dash.demo;
+  $("key-readings").hidden = !r.readings.length;
+
+  // the chart: redrawn on load, on language change, and every 5 minutes
+  const card2 = $("chart-card");
+  card2.hidden = false;
+  if (chart || now - lastChartAt >= 300) {
+    lastChartAt = now;
+    const c = renderChart({ r, now, outdoor: dash.series, readings: r.readings, setpointF: r.anchor.tempF });
+    $("chart").innerHTML = c.svg + c.table;
+    $("chart").querySelectorAll(".past").forEach((p) => p.style.setProperty("--len", Math.ceil(p.getTotalLength()) + 1));
+    revealChart();
+  }
+
+  // remember the last result, for offline display later
+  if (!dash.demo) save("last", { savedAt: now, hoursToLine: hours, line, level, nowTempF: r.nowTempF, placeName: s.placeName });
+}
+
+let chartObserver = null;
+function revealChart() {
+  const card = $("chart-card");
+  if (card.classList.contains("is-in")) return;
+  if (reduceMotion() || !("IntersectionObserver" in window)) { card.classList.add("is-in"); return; }
+  chartObserver?.disconnect();
+  chartObserver = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { card.classList.add("is-in"); chartObserver.disconnect(); }
+  }, { threshold: 0.2 });
+  chartObserver.observe(card);
+}
+
+function renderAlerts() {
+  const box = $("cd-alerts");
+  box.replaceChildren(...dash.alerts.slice(0, 2).map((a) => {
+    const div = el("div", "cd-alert");
+    div.innerHTML = svg(ICON.warning);
+    const body = el("span");
+    const title = el("span");
+    title.append(el("b", "", a.event), ` ${t("dash.alertFrom")}`);
+    if (a.headline) {
+      const details = el("details");
+      const summary = el("summary");
+      summary.append(title);
+      details.append(summary, el("p", "", a.headline));
+      body.append(details);
+    } else {
+      body.append(title);
+    }
+    div.append(body);
+    return div;
+  }));
+}
+
+/* ================= start ================= */
+if (DEMO) {
+  startDashboard();
+} else if (Number.isFinite(load("setup")?.lat)) {
+  startDashboard();
+} else {
+  fillSetup(null);
+  show("setup");
+}

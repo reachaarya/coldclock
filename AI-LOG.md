@@ -74,3 +74,28 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in)_
 - What I learned: _(fill in)_
+
+## Checkpoint 4: App core (Dec 13, 2026)
+- Claude Code wrote:
+  - `app.html`: one page with two views. **Setup** (the 7 questions) and the **dashboard** (countdown, leave-by card, temperature lines, chart). Same night/lit-window design as the approved mockups.
+  - `js/app.js`: runs the page (plain-English comment at the top). It saves your answers (`cc:setup`) so setup is asked once. It re-runs the estimate every 30 s so the countdown really ticks. "Edit my info" brings setup back with your answers filled in.
+  - `js/geo.js`: ZIP to location. Tries zippopotam.us first and Open-Meteo's geocoder second. "Use my location" asks the browser and just says "Your location" (no extra lookup).
+  - `js/forecast.js`: Open-Meteo hourly forecast (3 days back, 4 ahead). It is cached for 30 minutes. If the network fails, the last saved forecast is used and the dashboard says "You're offline. Using the forecast from [time]."
+  - `js/alerts.js`: National Weather Service alerts, cold-weather events only. Any error just means no alert box; it never blocks the app.
+  - `js/chart.js`: the chart, hand-written SVG with no library (plain-English comment at the top explains every line and band). It also writes a hidden 24-hour table and a one-sentence summary for screen readers.
+  - App words in `en.js` and `es.js` (Spanish is a draft for native review). `test/strings.test.mjs` now also checks `app.html`. 37 tests pass.
+- Checked:
+  - Both outside location services accept requests from a browser (CORS), so the Texas ZIP table in PLAN 9.1 step 4 isn't needed.
+  - **ZIP 75024** and **ZIP 75093** were each typed into the real form in headless Chrome with live data. Both showed Plano, TX, a countdown (about 2 h at the time, heat 68°F, out 3 h, someone 65+), the "Warning" level, "Leave now", the lines table and the chart.
+  - **`app.html?demo=1` with all network blocked** still shows the full dashboard. The demo never calls an API.
+  - Empty form: shows the ZIP, outage-time and thermostat errors and moves focus to the ZIP box. "Edit my info" refills every answer.
+  - Screenshots at 1280px and 390px, English and Spanish. I fixed two chart label overlaps ("Now" vs the 64°F marker, "Outside" vs the band names) and let the long Spanish 2-1-1 button wrap.
+- Decisions Claude made (check these):
+  - `estimate()` now also returns `anchor` and the readings it used, so the chart can draw the cooling since the outage started. It is still pure.
+  - "When did it go out?" is required during an outage. Guessing "just now" would make the countdown look longer than it is.
+  - Households that don't need the 64°F line get the same lit card, with the level message instead of a "Leave by" time.
+  - The plan, readings, check-in and safety card sections are Checkpoint 5, so the dashboard has one column for now.
+  - The chart title is "The next few days", because the chart shows 1 to 3 days depending on how fast the home cools.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_

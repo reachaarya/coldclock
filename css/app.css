@@ -83,6 +83,7 @@
 .leave-card .lc-title { margin-top: var(--sp-3); font-size: clamp(1.9rem, 5.5vw, 2.3rem); font-weight: 400; letter-spacing: -0.035em; line-height: 1.05; color: var(--lc-title); font-variant-numeric: tabular-nums; text-wrap: balance; }
 .leave-card p { margin: var(--sp-3) 0 var(--sp-5); color: var(--lc-sub); }
 .leave-card .btn { width: 100%; --btn-bg: var(--lc-btn-bg); --btn-fg: var(--lc-btn-fg); --btn-edge: var(--lc-btn-bg); font-weight: 600; }
+.leave-card .btn { white-space: normal; text-align: center; text-wrap: balance; padding: 10px 20px; }
 .lvl-watch .leave-card { --lc-title: var(--watch-text); }
 .lvl-warn .leave-card { --lc-title: var(--warn-text); --lc-btn-bg: var(--warn); }
 .lvl-act .leave-card {
@@ -175,6 +176,7 @@
 .chart .mark { fill: var(--surface); stroke: var(--chart-indoor); stroke-width: 3; }
 .chart .mark-l { font-size: 16px; font-weight: 600; fill: var(--ink); }
 .chart .bl { font-size: 14px; font-weight: 500; }
+.chart .reading { fill: var(--chart-indoor); stroke: var(--surface); stroke-width: 2; }
 @media (max-width: 600px) { .chart .ax, .chart .now-l { font-size: 24px; } .chart .mark-l { font-size: 26px; } .chart .bl { font-size: 22px; } .chart .x-minor { display: none; } }
 .chart-key { list-style: none; padding: 0; margin-top: var(--sp-4); display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); color: var(--text-2); font-size: var(--fs-sm); }
 .chart-key li { display: inline-flex; align-items: center; gap: var(--sp-2); }
@@ -206,6 +208,36 @@
 .help-band h2 { font-size: var(--fs-xl); font-weight: 300; letter-spacing: -0.025em; }
 .help-band p { color: var(--night-text-2); margin-top: var(--sp-2); }
 .help-band .btn-row { margin-top: var(--sp-5); }
+
+/* ---------- live app pieces (Checkpoint 4) ---------- */
+[hidden] { display: none !important; }
+.site-header .head-demo { color: var(--amber); margin-left: 4px; }
+@media (max-width: 400px) { .site-header .head-demo { display: none !important; } }
+.place-msg:empty { display: none; }
+.place-msg { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--text-2); }
+.place-msg.ok { color: var(--calm-text); }
+.place-msg.bad { color: var(--act-text); }
+.since-at { margin-top: var(--sp-4); }
+.setup-q .help { margin-top: var(--sp-3); }
+.setup-q .field .help, .setup-q .field .error-text { margin-top: 0; }
+.setup-q fieldset > .error-text { margin-top: var(--sp-3); }
+.setup-alt { margin-top: var(--sp-5); }
+.dock .btn[aria-busy="true"] { opacity: 0.75; cursor: progress; }
+/* the big line when there's no number to count down (already below, mild, error) */
+.cd-big-text { margin-top: var(--sp-3); max-width: 22ch; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 300; line-height: 1.12; letter-spacing: -0.03em; color: var(--night-text); text-wrap: balance; }
+.cd-number.long { font-size: clamp(2.6rem, 9vw, 4.4rem); letter-spacing: -0.04em; }
+.notice-night { margin-top: var(--sp-5); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--night-line); color: var(--night-text-2); }
+.notice-night .icon { color: var(--amber); }
+#cd-alerts:empty { display: none; }
+#cd-alerts { display: grid; gap: var(--sp-2); justify-items: start; margin-top: var(--sp-5); }
+#cd-alerts .cd-alert { margin-top: 0; }
+.cd-alert details summary { cursor: pointer; list-style: none; }
+.cd-alert details summary::-webkit-details-marker { display: none; }
+.cd-alert details p { margin-top: var(--sp-2); color: var(--night-text-2); }
+.cd-error { margin-top: var(--sp-5); }
+.dash.solo { display: block; }
+.app-main { padding-top: var(--sp-6); }
+.chart-key i.dot { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--chart-indoor); }
 
 /* mockup-only level switcher: a small pill in the corner, out of the way */
 .mock-switch {

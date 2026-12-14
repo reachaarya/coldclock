@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="app.title">ColdClock: your countdown</title>
+  <meta name="description" data-i18n-content="meta.description" content="When the power goes out in a winter storm, ColdClock tells you how many hours until your home becomes dangerously cold, and gives you a timed plan.">
+  <meta name="theme-color" content="#0B1A2C">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="preload" href="./assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/app.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body class="app">
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header on-night">
+    <a class="wordmark" href="./index.html"><img src="./assets/icon.svg" alt="" width="28" height="28"><span class="wm-text">ColdClock</span></a>
+    <span class="status-chip" id="status" role="status" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="lvl"></span></span>
+    <span class="demo-tag head-demo" id="head-demo" hidden data-i18n="widget.demo">Demo</span>
+    <div class="header-actions">
+      <a class="btn btn-night" id="demo-link" href="./app.html?demo=1"><span class="only-wide" data-i18n="app.demo">See a demo</span><span class="only-narrow" data-i18n="app.demoShort">Demo</span></a>
+      <a class="btn btn-night" id="own-link" href="./app.html" hidden><span class="only-wide" data-i18n="app.own">Set up my home</span><span class="only-narrow" data-i18n="app.ownShort">My home</span></a>
+      <button class="btn btn-night btn-icon-sm" id="edit-btn" type="button" hidden><span class="only-wide" data-i18n="app.edit">Edit my info</span><svg class="icon only-narrow" viewBox="0 0 24 24" role="img" aria-label="Edit my info" data-i18n-aria="app.edit"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+      <button class="lang-pill" id="lang-toggle" type="button" lang="es" aria-label="Ver en español" data-i18n-aria="lang.otherAria">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-name" data-i18n="lang.other">Español</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ================= SETUP ================= -->
+    <div id="view-setup" hidden>
+      <section class="night-panel tall-bottom on-night" aria-labelledby="setup-h">
+        <div class="wrap setup-head rise">
+          <h1 class="page-title" id="setup-h" data-i18n="setup.title">Tell us about your home.</h1>
+          <p class="page-intro" data-i18n="setup.intro">7 quick questions, about 30 seconds.</p>
+          <ol class="progress" id="progress" aria-hidden="true"></ol>
+          <p class="progress-text" id="progress-text"></p>
+        </div>
+        <div class="roofs" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path fill="currentColor" d="M0 90V62l60-28 60 28v-8h40V40l70-30 70 30v22h30l50-24 50 24h40V48l80-34 80 34v14h30l46-20 46 20h50V44l64-28 64 28v18h28l56-26 56 26h40V50l70-30 70 30v12h26l52-22 52 22V90z"/></svg></div>
+      </section>
+
+      <div class="wrap setup overlap">
+        <form id="setup-form" novalidate>
+          <section class="setup-q" data-q="where" aria-labelledby="q-where">
+            <h2 class="q-title" id="q-where" data-i18n="setup.q.where">Where are you?</h2>
+            <div class="q-body">
+              <div class="field">
+                <label for="zip" data-i18n="setup.zip">ZIP code</label>
+                <input class="input" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" aria-describedby="zip-msg">
+              </div>
+              <p class="place-msg" id="zip-msg" aria-live="polite"></p>
+              <button class="btn btn-secondary" id="geo-btn" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-i18n="setup.useLocation">Use my location</span></button>
+            </div>
+          </section>
+
+          <section class="setup-q" data-q="out">
+            <fieldset>
+              <legend data-i18n="setup.q.out">Is your power out?</legend>
+              <div class="segmented">
+                <label><input type="radio" name="mode" value="outage" checked><span data-i18n="setup.out.yes">Yes, it's out now</span></label>
+                <label><input type="radio" name="mode" value="prepare"><span data-i18n="setup.out.no">Not yet, I'm preparing</span></label>
+              </div>
+            </fieldset>
+          </section>
+
+          <section class="setup-q" data-q="when" data-outage-only>
+            <fieldset aria-describedby="since-err">
+              <legend data-i18n="setup.q.when">When did it go out?</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="since" value="0"><span data-i18n="setup.when.now">Just now</span></label>
+                <label class="chip"><input type="radio" name="since" value="1"><span data-i18n="setup.when.1">1 h ago</span></label>
+                <label class="chip"><input type="radio" name="since" value="3"><span data-i18n="setup.when.3">3 h ago</span></label>
+                <label class="chip"><input type="radio" name="since" value="6"><span data-i18n="setup.when.6">6 h ago</span></label>
+                <label class="chip"><input type="radio" name="since" value="other"><span data-i18n="setup.when.other">Pick a time</span></label>
+              </div>
+              <div class="field since-at" id="since-at-field" hidden>
+                <label for="since-at" data-i18n="setup.when.at">Power went out at</label>
+                <input class="input text" id="since-at" name="sinceAt" type="datetime-local">
+              </div>
+              <p class="error-text" id="since-err" hidden></p>
+            </fieldset>
+          </section>
+
+          <section class="setup-q" data-q="heat" aria-labelledby="q-heat">
+            <h2 class="q-title" id="q-heat" data-i18n="setup.q.heat">What was your heat set to?</h2>
+            <div class="q-body">
+              <div class="field">
+                <label for="setpoint" class="visually-hidden" data-i18n="setup.heat.label">Thermostat setting in °F</label>
+                <div class="input-unit">
+                  <div class="stepper"><button type="button" id="sp-down" aria-label="Lower" data-i18n-aria="setup.lower">&minus;</button><input id="setpoint" name="setpoint" inputmode="numeric" value="68" aria-describedby="sp-help sp-err"><button type="button" id="sp-up" aria-label="Higher" data-i18n-aria="setup.higher">+</button></div>
+                  <span class="unit">°F</span>
+                </div>
+                <p class="help" id="sp-help" data-i18n="setup.heat.help">Check the thermostat. Not sure? Most homes use 68 to 72.</p>
+                <p class="error-text" id="sp-err" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="setup-q" data-q="inside" data-outage-only aria-labelledby="q-inside">
+            <h2 class="q-title" id="q-inside"><span data-i18n="setup.q.inside">Temperature inside now</span> <span class="opt" id="inside-opt" data-i18n="setup.optional">Optional</span></h2>
+            <div class="q-body">
+              <div class="field">
+                <label for="measured" class="visually-hidden" data-i18n="setup.inside.label">Indoor temperature in °F</label>
+                <div class="input-unit"><input class="input" id="measured" name="measured" inputmode="decimal" placeholder="--" aria-describedby="in-help in-err"><span class="unit">°F</span></div>
+                <p class="help" id="in-help" data-i18n="setup.inside.help">From a battery thermostat, baby monitor, clock, or any thermometer. It makes the countdown more accurate.</p>
+                <p class="error-text" id="in-err" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="setup-q" data-q="home">
+            <fieldset>
+              <legend data-i18n="setup.q.home">What kind of home?</legend>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="home" value="drafty"><span data-i18n="setup.home.drafty">Mobile home, drafty, or built before 1960</span></label>
+                <label class="choice"><input type="radio" name="home" value="older" checked><span data-i18n="setup.home.older">Built 1960–1989</span></label>
+                <label class="choice"><input type="radio" name="home" value="mid"><span data-i18n="setup.home.mid">Built 1990–2009</span></label>
+                <label class="choice"><input type="radio" name="home" value="newer"><span data-i18n="setup.home.newer">Built 2010 or later, or well insulated</span></label>
+              </div>
+              <p class="help" data-i18n="setup.home.help">Not sure? Keep 1960–1989. We'd rather warn you early.</p>
+            </fieldset>
+          </section>
+
+          <section class="setup-q" data-q="who">
+            <fieldset>
+              <legend data-i18n="setup.q.who">Who's home?</legend>
+              <div class="choices">
+                <label class="choice"><input type="checkbox" name="older"><span data-i18n="setup.who.older">Someone 65 or older</span></label>
+                <label class="choice"><input type="checkbox" name="baby"><span data-i18n="setup.who.baby">A baby under 1</span></label>
+                <label class="choice"><input type="checkbox" name="medical"><span><span data-i18n="setup.who.medical">Someone who needs a powered medical device</span><span class="sub" data-i18n="setup.who.medicalSub">Oxygen, CPAP, dialysis</span></span></label>
+                <label class="choice"><input type="checkbox" name="insulin"><span><span data-i18n="setup.who.insulin">Medicine that must stay cold</span><span class="sub" data-i18n="setup.who.insulinSub">Like insulin</span></span></label>
+                <label class="choice"><input type="checkbox" name="pets"><span data-i18n="setup.who.pets">Pets</span></label>
+              </div>
+            </fieldset>
+          </section>
+
+          <div class="dock">
+            <p class="dock-text"><span data-i18n="setup.ready">Ready when you are.</span> <b id="dock-place"></b></p>
+            <button class="btn btn-amber" id="submit-btn" type="submit" data-i18n="setup.submit">Start my countdown</button>
+          </div>
+        </form>
+        <p class="setup-alt"><a class="btn-text" href="./app.html?demo=1" data-i18n="setup.demo">Try the demo instead</a></p>
+      </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div id="view-dash" hidden>
+      <section class="night-panel on-night" id="cd" aria-labelledby="cd-label">
+        <div class="wrap dash-head">
+          <div class="rise cd-block">
+            <p class="night-meta" id="cd-meta"></p>
+            <p class="cd-label" id="cd-label"></p>
+            <p class="cd-number" id="cd-number"><span class="part"></span><span class="u"></span><span class="part"></span><span class="u"></span></p>
+            <p class="cd-big-text" id="cd-big" hidden></p>
+            <div class="cd-lines" id="cd-lines"></div>
+            <p class="notice notice-night" id="cd-offline" hidden></p>
+            <div id="cd-alerts"></div>
+            <div class="cd-error" id="cd-error" hidden>
+              <button class="btn btn-amber" id="retry-btn" type="button" data-i18n="dash.retry">Try again</button>
+            </div>
+          </div>
+
+          <section class="leave-card" id="leave-card" aria-labelledby="lc-title" hidden>
+            <p class="lc-kicker"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><span id="lc-kicker"></span></p>
+            <h2 class="lc-title" id="lc-title"></h2>
+            <p id="lc-text"></p>
+            <a class="btn btn-lg" href="tel:211" data-i18n="lc.call">Call 2-1-1 for a warm place</a>
+          </section>
+        </div>
+        <div class="roofs" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path fill="currentColor" d="M0 90V62l60-28 60 28v-8h40V40l70-30 70 30v22h30l50-24 50 24h40V48l80-34 80 34v14h30l46-20 46 20h50V44l64-28 64 28v18h28l56-26 56 26h40V50l70-30 70 30v12h26l52-22 52 22V90z"/></svg></div>
+      </section>
+
+      <div class="wrap app-main">
+        <div class="dash solo">
+          <section class="card dash-chart" id="chart-card" aria-labelledby="h-chart" data-draw hidden>
+            <h2 class="dash-title big" id="h-chart" data-i18n="chart.title">The next few days</h2>
+            <table class="lines-table">
+              <caption class="visually-hidden" data-i18n="lines.caption">When your home could cross each temperature line</caption>
+              <tbody id="lines-body"></tbody>
+            </table>
+            <figure class="chart-figure">
+              <div id="chart"></div>
+              <ul class="chart-key">
+                <li><i></i><span data-i18n="chart.key.inside">Inside (estimate)</span></li>
+                <li><i class="band"></i><span data-i18n="chart.key.range">Likely range</span></li>
+                <li><i class="out"></i><span data-i18n="chart.key.outside">Outside forecast</span></li>
+                <li id="key-readings" hidden><i class="dot"></i><span data-i18n="chart.key.readings">Your readings</span></li>
+              </ul>
+              <p class="cd-why" id="cd-why"></p>
+              <p class="credit" id="credit-real"><span data-i18n="footer.weather">Weather data by</span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+              <p class="credit" id="credit-demo" hidden data-i18n="chart.demoData">Made-up weather for the demo, not today's forecast.</p>
+            </figure>
+          </section>
+        </div>
+
+        <section class="help-band on-night" aria-labelledby="h-help">
+          <h2 id="h-help" data-i18n="help.title">Need help now?</h2>
+          <p data-i18n="help.text">2-1-1 finds warming centers near you. Call 911 if anyone is confused, very sleepy, or has stopped shivering.</p>
+          <div class="btn-row">
+            <a class="btn btn-amber call" href="tel:211" data-i18n="help.211">Call 2-1-1</a>
+            <a class="btn btn-night call" href="tel:911" data-i18n="help.911">Call 911</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap stack">
+      <p data-i18n="footer.disclaimer">ColdClock gives estimates, not guarantees. If anyone is in danger, call 911.</p>
+      <ul class="footer-links">
+        <li><a href="./how.html#sources" data-i18n="footer.sources">Sources</a></li>
+        <li><a href="./how.html" data-i18n="footer.how">How it works and AI disclosure</a></li>
+        <li><a href="https://github.com/reachaarya/coldclock" target="_blank" rel="noopener" data-i18n="footer.code">Code on GitHub</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

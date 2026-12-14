@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import en from "../js/strings/en.js";
 import es from "../js/strings/es.js";
 
-const PAGES = ["index.html"];
+const PAGES = ["index.html", "app.html"];
 const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",");
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
 

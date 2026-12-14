@@ -128,6 +128,7 @@ export function estimate(input) {
 
   const minOutdoorF = minOutdoor(points, now + HORIZON_H * H);
   return {
+    anchor, readings, // where the cooling starts, and the readings that were used (for the chart)
     tau, tauPreset, tauSource,
     nowTempF, nowSource,
     points, pointsLow, pointsHigh,
