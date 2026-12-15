@@ -67,12 +67,15 @@ export function formatDuration(hours) {
   return `${h} ${t("dur.h")} ${min} ${t("dur.min")}`;
 }
 
-// Clock time; the weekday is shown only if it isn't today.
+// Clock time; the weekday is shown only if it isn't today. In Spanish it goes after the time,
+// "12:02 a.m. (mar)", because the sentences say "antes de las {time}".
 export function formatClock(unixS, nowS) {
   const d = new Date(unixS * 1000);
   const sameDay = new Date(nowS * 1000).toDateString() === d.toDateString();
-  const opts = sameDay ? { hour: "numeric", minute: "2-digit" } : { weekday: "short", hour: "numeric", minute: "2-digit" };
-  return new Intl.DateTimeFormat(locale(), opts).format(d);
+  const time = { hour: "numeric", minute: "2-digit" };
+  const show = (opts) => new Intl.DateTimeFormat(locale(), opts).format(d);
+  if (sameDay) return show(time);
+  return lang === "es" ? `${show(time)} (${show({ weekday: "short" })})` : show({ weekday: "short", ...time });
 }
 
 export function formatNumber(n) {

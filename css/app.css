@@ -48,7 +48,7 @@
 /* ---------- dashboard: the night masthead ---------- */
 .dash-head { display: grid; gap: var(--sp-6); align-items: end; }
 @media (min-width: 960px) { .dash-head { grid-template-columns: 1fr 400px; gap: var(--sp-7); } }
-.cd-label { margin-top: var(--sp-5); color: var(--night-text-2); font-size: 1.06rem; font-weight: 500; }
+.cd-label { margin-top: var(--sp-5); color: var(--night-text-2); font-size: 1.06rem; font-weight: 500; line-height: inherit; letter-spacing: normal; text-wrap: wrap; }
 .cd-number {
   margin-top: var(--sp-2); font-size: var(--fs-count); font-weight: 300; line-height: 0.9; letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums; color: var(--night-text); white-space: nowrap;
@@ -106,7 +106,10 @@
 .dash-plan { align-self: start; }
 @media (min-width: 1024px) {
   .dash { display: grid; grid-template-columns: 7fr 5fr; gap: var(--sp-5); align-items: start; }
-  .dash-left, .dash-right { display: grid; gap: var(--sp-5); }
+  .dash-left, .dash-right { display: grid; gap: var(--sp-5); grid-row: 1; min-width: 0; }
+  /* the plan is first in the HTML so Tab and screen readers reach it first, as on a phone */
+  .dash-left { grid-column: 1; }
+  .dash-right { grid-column: 2; }
 }
 .dash-title { font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.01em; margin-bottom: var(--sp-4); }
 .dash-title.big { font-size: var(--fs-xl); font-weight: 400; letter-spacing: -0.025em; }
@@ -275,3 +278,24 @@
 }
 @keyframes act-glow { from { box-shadow: 0 0 0 0 rgba(255, 120, 90, 0.55); } to { box-shadow: 0 0 0 18px rgba(255, 120, 90, 0); } }
 @keyframes digit { from { opacity: 0; transform: translateY(-0.12em); } to { opacity: 1; transform: none; } }
+
+/* with no leave card (an error, or mild weather), keep the buttons clear of the rooftops */
+.night-panel:has(.leave-card[hidden]) .dash-head { padding-bottom: 72px; }
+
+/* small phones and 200% zoom: the header must hold the level, one button and the language */
+@media (max-width: 759px) {
+  .app .header-actions .only-wide { display: none; }
+  .app .header-actions .only-narrow { display: inline; }
+  .app .header-actions svg.only-narrow { display: block; }
+  .app .site-header .wm-text, .app .site-header .lang-name { display: none; }
+  .app .site-header .lang-pill { width: 44px; padding: 0; justify-content: center; }
+}
+@media (max-width: 400px) {
+  .app .site-header { padding-left: 8px; gap: 6px; }
+  .app .site-header .btn { padding: 0 12px; }
+  .app .site-header .status-chip { margin-left: 0; }
+  .app .site-header:has(.status-chip:not([hidden])) .wordmark { display: none; }
+}
+@media (max-width: 360px) {
+  .app main .btn { white-space: normal; text-align: center; }
+}

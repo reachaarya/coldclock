@@ -190,3 +190,8 @@ body.landing { background: var(--bg); }
 @media (max-width: 560px) { .doc-table { font-size: var(--fs-sm); } }
 .doc-head .page-title { font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
 .doc-head .page-intro { margin-top: var(--sp-4); color: var(--night-text-2); font-size: 1.11rem; max-width: 44rem; }
+
+/* small phones: long words and Spanish buttons wrap instead of pushing the page sideways */
+.hero-grid > * { min-width: 0; }
+.doc-table thead th.num { white-space: normal; }
+@media (max-width: 400px) { .hero .btn-row .btn { white-space: normal; text-align: center; padding-block: 10px; } }

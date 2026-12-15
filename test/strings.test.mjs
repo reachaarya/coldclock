@@ -61,3 +61,36 @@ test("card.html: each printed page matches its own language", () => {
     for (const [, key, text] of found) assert.equal(decode(text), tables[lang][key], `${lang} ${key}`);
   }
 });
+
+// Anything visible in the HTML must be translatable: text outside a data-i18n / data-sc element
+// is only allowed for the brand name, units, symbols and proper names that are the same in Spanish.
+const SAME_IN_BOTH = new Set(["ColdClock", "°F", "Open-Meteo.com", "English", "Español"]);
+for (const page of PAGES) {
+  test(`${page}: no hard-coded words`, () => {
+    const html = readFileSync(new URL(`../${page}`, import.meta.url), "utf8")
+      .replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, "");
+    const loose = [...html.matchAll(/<([a-z0-9]+)([^>]*)>([^<]+)/gi)]
+      .filter(([, , attrs]) => !/data-(i18n|sc)="|class="window-/.test(attrs)) // window-*: the widget, filled by landing.js
+      .concat([...html.matchAll(/<(\/[a-z0-9]+)()>([^<]+)/gi)])
+      .map(([, , , text]) => decode(text.replace(/&[a-z]+;/g, " ")))
+      .filter((text) => /\p{L}{2}/u.test(text) && !SAME_IN_BOTH.has(text));
+    assert.deepEqual(loose, []);
+    // the same for labels read by screen readers
+    for (const [tag] of html.matchAll(/<[a-z]+[^>]*\s(?:aria-label|alt|title|placeholder)="[^"]*\p{L}{2}[^"]*"[^>]*>/gu)) {
+      assert.match(tag, /data-i18n-aria=/, tag);
+    }
+  });
+}
+
+test("clock times: weekday only on another day, and after the time in Spanish", async () => {
+  const { formatClock, setLang } = await import("../js/i18n.js");
+  const at = (d, h, m) => Math.floor(new Date(2026, 11, d, h, m).getTime() / 1000);
+  const plain = (s) => s.replace(/\s/g, " ").replace(/a\. m\./, "a.m."); // Node versions differ in spacing
+  const now = at(14, 22, 0);
+  setLang("en");
+  assert.equal(plain(formatClock(at(14, 23, 5), now)), "11:05 PM");
+  assert.equal(plain(formatClock(at(15, 0, 2), now)), "Tue 12:02 AM");
+  setLang("es");
+  assert.equal(plain(formatClock(at(15, 0, 2), now)), "12:02 a.m. (mar)");
+  setLang("en");
+});

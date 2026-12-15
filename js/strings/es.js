@@ -198,6 +198,8 @@ export default {
   "dash.mildSub": "Lo más frío afuera en los próximos 3 días es unos {temp}°F.",
   "dash.alertFrom": "del Servicio Meteorológico Nacional",
   "dash.offline": "No tienes conexión. Usando el pronóstico de las {time}.",
+  "dash.offlineLast": "No tienes conexión. Conéctate una vez para actualizar la cuenta regresiva.",
+  "dash.savedAt": "Esta es tu última cuenta regresiva, de las {time}",
   "dash.loading": "Buscando tu pronóstico",
   "dash.error": "No pudimos obtener el pronóstico del clima.",
   "dash.errorSub": "Revisa tu conexión e inténtalo de nuevo.",

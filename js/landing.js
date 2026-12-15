@@ -10,6 +10,7 @@
 //    the link for the section on screen is highlighted.
 // 5. Safety card page only: each printed page is filled in its own language, "Print", and
 //    "Both languages" (English front, Spanish back). card.html?lang=es opens in Spanish.
+// 6. Offline: registers the service worker (sw.js), so the site opens again with no internet.
 
 import { estimate } from "./estimate.js";
 import { demoInput } from "./demo.js";
@@ -249,3 +250,6 @@ if (document.getElementById("card-pages")) {
   } catch { /* no referrer: keep ./app.html */ }
   renderCard();
 }
+
+/* ---------- 6. offline: save the site on this device (sw.js) ---------- */
+navigator.serviceWorker?.register("./sw.js").catch(() => { /* the site works without it, just not offline */ });

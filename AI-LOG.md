@@ -127,3 +127,27 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in)_
 - What I learned: _(fill in)_
+
+## Checkpoint 6: Spanish, offline, accessibility (Dec 14, 2026)
+- Claude Code wrote:
+  - `sw.js` (plain-English comment at the top): saves all 32 files the site needs on the first visit, then loads them from the device, so every page opens with no internet. Weather, ZIP and alert requests are never saved there.
+  - `manifest.webmanifest`, so ColdClock can be added to a phone's home screen. It's linked from all four pages.
+  - "Last countdown" fallback (`resultFromSaved` in `js/estimate.js`, still pure): with no usable forecast, the app shows the last result with the time that has passed taken off, plus the plan and the safety card link.
+  - A hidden line that tells screen readers the level and time left. It speaks on load, when the level changes, and every 15 minutes.
+  - Tests: new `test/offline.test.mjs`, plus "no hard-coded words" and clock-format tests. 66 tests pass.
+- Checked (headless Chrome, served from a subfolder like GitHub Pages):
+  - **Offline:** one visit, then the server was stopped, every host name was blocked and Chrome was restarted. All four pages and the demo opened, and the countdown kept counting. Also tested: a 2-hour-old forecast, only the last countdown, and nothing saved.
+  - **Spanish:** pressing "Español" on every page leaves only brand names, source titles and "min" unchanged, including error messages.
+  - **Width:** no sideways scrolling at 320, 360, 390, 560, 640 (200% zoom) and 760px, on five screens in both languages.
+  - **Accessibility rules, by script:** text contrast (all four levels), names on every control, focus outlines, heading order, duplicate IDs, tap sizes.
+  - "Copy message", the reminder file, and printing (2 pages with both languages, 1 page with one).
+- **Not checked:** the Lighthouse score. Lighthouse isn't installed and couldn't be run from here. No real phone or screen reader was used either. The steps are in `docs/qa.md`.
+- Bugs found and fixed: see "Bugs found" in `docs/qa.md`. Also, a saved forecast stops being used once it no longer covers the present (about 4 days); before, the app would have kept assuming the last known temperature.
+- Decisions Claude made (check these):
+  - **Colors in the manifest:** PLAN listed the old palette, so I used the Winter Night colors and updated PLAN 9.6.
+  - **While developing:** on localhost the service worker tries the network first, so edits show up on reload.
+  - **Tab order:** the plan now comes before the chart for keyboard and screen reader users, matching what phones show.
+  - **Weather alerts:** the National Weather Service text stays in English, because that's how it's published.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_

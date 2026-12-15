@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#0B1A2C">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preload" href="./assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/tokens.css">
   <link rel="stylesheet" href="./css/base.css">
@@ -20,7 +21,7 @@
 
   <header class="site-header on-night">
     <a class="wordmark" href="./index.html"><img src="./assets/icon.svg" alt="" width="28" height="28"><span class="wm-text">ColdClock</span></a>
-    <span class="status-chip" id="status" role="status" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="lvl"></span></span>
+    <span class="status-chip" id="status" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"></svg><span class="lvl"></span></span>
     <span class="demo-tag head-demo" id="head-demo" hidden data-i18n="widget.demo">Demo</span>
     <div class="header-actions">
       <a class="btn btn-night" id="demo-link" href="./app.html?demo=1"><span class="only-wide" data-i18n="app.demo">See a demo</span><span class="only-narrow" data-i18n="app.demoShort">Demo</span></a>
@@ -155,14 +156,16 @@
         <div class="wrap dash-head">
           <div class="rise cd-block">
             <p class="night-meta" id="cd-meta"></p>
-            <p class="cd-label" id="cd-label"></p>
+            <h1 class="cd-label" id="cd-label"></h1>
             <p class="cd-number" id="cd-number"><span class="part"></span><span class="u"></span><span class="part"></span><span class="u"></span></p>
             <p class="cd-big-text" id="cd-big" hidden></p>
+            <p class="visually-hidden" id="cd-live" aria-live="polite"></p>
             <div class="cd-lines" id="cd-lines"></div>
             <p class="notice notice-night" id="cd-offline" hidden></p>
             <div id="cd-alerts"></div>
-            <div class="cd-error" id="cd-error" hidden>
+            <div class="cd-error btn-row" id="cd-error" hidden>
               <button class="btn btn-amber" id="retry-btn" type="button" data-i18n="dash.retry">Try again</button>
+              <a class="btn btn-night" href="./card.html" data-i18n="sc.linkCta">Open or print the safety card</a>
             </div>
           </div>
 
@@ -178,6 +181,13 @@
 
       <div class="wrap app-main">
         <div class="dash" id="dash-body" hidden>
+         <div class="dash-right">
+          <section class="card dash-plan" aria-labelledby="h-plan">
+            <h2 class="dash-title big" id="h-plan" data-i18n="plan.title">Your plan</h2>
+            <ol class="timeline" id="plan"></ol>
+          </section>
+         </div>
+
          <div class="dash-left">
           <section class="card dash-chart" id="chart-card" aria-labelledby="h-chart" data-draw>
             <h2 class="dash-title big" id="h-chart" data-i18n="chart.title">The next few days</h2>
@@ -241,13 +251,6 @@
             <h2 class="dash-title" id="h-card" data-i18n="sc.linkTitle">Safety card</h2>
             <p class="help card-link-text" data-i18n="sc.linkText">One page in English and Spanish. Print it while you still can.</p>
             <a class="btn btn-secondary" href="./card.html" id="card-link" data-i18n="sc.linkCta">Open or print the safety card</a>
-          </section>
-         </div>
-
-         <div class="dash-right">
-          <section class="card dash-plan" aria-labelledby="h-plan">
-            <h2 class="dash-title big" id="h-plan" data-i18n="plan.title">Your plan</h2>
-            <ol class="timeline" id="plan"></ol>
           </section>
          </div>
         </div>

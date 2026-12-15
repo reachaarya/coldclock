@@ -40,3 +40,18 @@ check the same rules with fixed numbers.
 ## Bugs found
 
 - Checkpoint 4 assumed the line for households without someone at higher risk was 60°F. PLAN says 50°F (`dangerLine`). Fixed at Checkpoint 5: the lines table shows 50°F and 40°F only, and the chart always draws the 64/50/40°F bands.
+- Checkpoint 6, found by measuring every page at 320 to 760px in both languages: the hidden screen reader table made the dashboard scroll sideways on phones (a cream strip on the right), and so did the tables on how.html. Fixed.
+- Checkpoint 6: changing the language left error messages and weather alerts in the old language, and turned the "Couldn't get the weather forecast" screen into a loading message that never ended. Fixed.
+- Checkpoint 6: Spanish times on another day read "antes de las mar 12:02 a.m."; now "antes de las 12:02 a.m. (mar)".
+
+## Checkpoint 6: offline, Spanish, accessibility
+
+- [ ] **Offline on a phone:** open the live site once, wait 5 seconds, turn on airplane mode, reopen `app.html`. The countdown, plan and safety card still work.
+- [ ] **Lighthouse:** Chrome DevTools > Lighthouse > tick Accessibility > Analyze, on index, app, app?demo=1, card and how. Target 95 or more.
+- [ ] **Spanish:** a native speaker reads every screen and the printed card.
+- [ ] **Screen reader** (VoiceOver or TalkBack): the countdown is read once on load, then only when the level changes or every 15 minutes.
+
+## Before every deploy
+
+- [ ] Change `VERSION` in `sw.js` ("cc-v1" to "cc-v2", and so on). Without this, people who already visited keep the old files.
+- [ ] `npm test` passes (it fails if a new file is missing from the offline list).

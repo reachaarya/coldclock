@@ -39,6 +39,31 @@ export function levelFor({ hoursToLine, leaveByH = null, vulnerable, hoursToSeve
   return level;
 }
 
+// Offline fallback. When there is no usable forecast, the app can still show the last result it
+// worked out. We can't re-run the model without a forecast, but the clock times it predicted are
+// still the best guess, so "6 h left", saved 2 hours ago, is now "4 h left". If the power hasn't
+// gone out yet the hours don't shrink, because the countdown only starts when it does.
+// Returns the parts of estimate()'s result that the countdown and the plan need, or null when the
+// saved result is too old to say anything.
+export function resultFromSaved(saved, { now, mode, household }) {
+  const age = (now - saved?.savedAt) / H;
+  if (!(age >= 0) || !saved.hoursTo || age > HORIZON_H) return null;
+  const passed = mode === "outage" ? age : 0;
+  // "More than 3 days" was true when it was saved. Hours later we no longer know that.
+  if (saved.hoursTo.line === null && passed > 1) return null;
+  const left = (h) => (Number.isFinite(h) ? Math.max(0, h - passed) : null);
+  const hoursTo = { line: left(saved.hoursTo.line), moderate: left(saved.hoursTo.moderate), severe: left(saved.hoursTo.severe) };
+  const leaveByH = left(saved.leaveByH);
+  return {
+    fromSaved: true, savedAt: saved.savedAt, readings: [],
+    nowTempF: saved.nowTempF, nowSource: "saved", line: saved.line,
+    hoursTo, leaveByH,
+    level: levelFor({ hoursToLine: hoursTo.line, leaveByH, vulnerable: isVulnerable(household), hoursToSevere: hoursTo.severe, nowTempF: saved.nowTempF }),
+    belowFreezingSoon: Boolean(saved.belowFreezingSoon),
+    mildWeather: Boolean(saved.mildWeather), minOutdoorF: saved.minOutdoorF,
+  };
+}
+
 function minOutdoor(points, untilT) {
   let m = Infinity;
   for (const p of points) if (p.t <= untilT && p.outF < m) m = p.outF;

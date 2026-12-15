@@ -198,6 +198,8 @@ export default {
   "dash.mildSub": "The coldest it gets outside in the next 3 days is about {temp}°F.",
   "dash.alertFrom": "from the National Weather Service",
   "dash.offline": "You're offline. Using the forecast from {time}.",
+  "dash.offlineLast": "You're offline. Connect once to update the countdown.",
+  "dash.savedAt": "This is your last countdown, from {time}",
   "dash.loading": "Getting your forecast",
   "dash.error": "Couldn't get the weather forecast.",
   "dash.errorSub": "Check your connection and try again.",

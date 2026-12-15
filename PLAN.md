@@ -313,7 +313,7 @@ Rules: every text color meets WCAG AA on its background (ratios in the report). 
 
 ### 6.7 Components (`css/components.css`, `css/app.css`, `css/landing.css`)
 - **Landing header:** a floating dark-glass pill (60px, 12px from the top, 20px at ≥ 768px), blur 14px. It turns solid `#11162A` once scrolled, with `prefers-reduced-transparency`, or in battery saver (`html.lite`). Wordmark left, three links in the middle at ≥ 900px, language pill + amber "Open the app" on the right.
-- **App pages use the same pill header** (one component everywhere). On the dashboard it carries the status chip (icon + Calm / Watch / Warning / Act now), so the level stays visible while you scroll. `role="status"`, `role="alert"` once when it changes to act now.
+- **App pages use the same pill header** (one component everywhere). On the dashboard it carries the status chip (icon + Calm / Watch / Warning / Act now), so the level stays visible while you scroll. Screen readers hear level changes from the hidden line in 6.9.
 - **Night panel on every page:** landing hero, setup (title + 7-step progress that fills amber), dashboard (the countdown in cream on the night, the "Leave by" card as the warm lit window), safety card (print controls). Content below overlaps its bottom edge. Moving between pages uses a View Transition: the header pill stays put and the night panel morphs.
 - **Language pill:** globe icon + the other language's name in that language ("Español" / "English").
 - **Buttons:** 48px pills. Primary = navy on light pages. Amber = only on the night hero. Danger = act red, only for the leave-now action. Secondary = outline. Press scales to .97; hover effects only on devices that hover.
@@ -338,7 +338,7 @@ Rules: every text color meets WCAG AA on its background (ratios in the report). 
 - `<html lang>` updates with the language toggle.
 - Every input has a `<label>`. Groups use `<fieldset>` + `<legend>`.
 - Visible focus styles on everything; full keyboard use (Tab order matches visual order).
-- The countdown container has `aria-live="polite"` but is only re-announced when the **status level changes** or every 15 minutes (not every tick).
+- A visually hidden `aria-live` line next to the countdown announces the level and time left only when the **status level changes** or every 15 minutes (not every tick). It is assertive once, when the level becomes "Act now".
 - The chart has `role="img"` and an `aria-label` that states the key result in words, plus a visually hidden table of the hourly predictions.
 - Respect `prefers-reduced-motion`: content just appears, no movement (a 1ms safety net in `base.css`).
 - Zoom to 200% without horizontal scrolling.
@@ -788,7 +788,7 @@ GET https://api.open-meteo.com/v1/forecast
   - `cc:forecast` → `{lat, lon, fetchedAt, series}`
   - `cc:plan-done` → `{[outageStart]: [itemId,…]}`
   - `cc:contact` → `{name, phone, everyH}`
-  - `cc:last` → last result summary for offline display `{savedAt, hoursToLine, line, level, nowTempF, placeName}`
+  - `cc:last` → last result summary for offline display `{savedAt, answers, line, nowTempF, hoursTo, leaveByH, belowFreezingSoon, mildWeather, minOutdoorF}`; `answers` ties it to one home and outage
 
 ### 9.5 Demo mode (`js/demo.js`)
 - Triggered by `app.html?demo=1` or the demo button. **Never calls any API.**
@@ -798,13 +798,13 @@ GET https://api.open-meteo.com/v1/forecast
 - A visible "DEMO" label in the status strip at all times.
 
 ### 9.6 Offline / PWA
-- `manifest.webmanifest`: name, short_name, start_url `./app.html`, scope `./`, display `standalone`, theme_color `#13314F`, background_color `#F6F3EC`, icons (192, 512, maskable 512).
+- `manifest.webmanifest`: name, short_name, start_url `./app.html`, scope `./`, display `standalone`, theme_color `#0B1A2C`, background_color `#F7F1E8` (the Winter Night tokens), icons (192, 512, maskable 512).
 - `sw.js`:
   - Precache on install (versioned cache name `cc-v1`, bump on every deploy): all HTML, CSS, JS, fonts, icons.
-  - Same-origin GET: **cache-first**, then network.
+  - Same-origin GET: **cache-first**, then network. On localhost it's network-first, so edits show up while developing.
   - API requests (Open-Meteo, zippopotam, weather.gov): **network-only** (the app caches the data itself in storage).
   - On activate, delete old caches.
-- Offline behavior: if the forecast can't be fetched but `cc:forecast` exists for this location (even if old) → use it and show the banner "You're offline. Using the forecast from [time]." If nothing cached → show `cc:last` summary + the plan + the card link, and say "Connect once to update the countdown."
+- Offline behavior: if the forecast can't be fetched but `cc:forecast` exists for this location (even if old, as long as it still covers the present, about 4 days) → use it and show the banner "You're offline. Using the forecast from [time]." If nothing cached → show `cc:last` summary + the plan + the card link, and say "Connect once to update the countdown."
 - GitHub Pages serves from `/coldclock/`, so **use only relative paths** everywhere (`./css/…`, not `/css/…`).
 
 ---

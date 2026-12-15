@@ -169,7 +169,8 @@ export function renderChart({ r, now, outdoor, readings = [], setpointF }) {
     if (!p) break;
     rows.push(`<tr><th scope="row">${esc(formatClock(p.t, now))}</th><td>${Math.round(p.tempF)}°F</td><td>${Math.round(p.outF)}°F</td></tr>`);
   }
-  const table = `<table class="visually-hidden"><caption>${esc(t("chart.table.caption"))}</caption><thead><tr><th scope="col">${esc(t("chart.table.time"))}</th><th scope="col">${esc(t("chart.table.inside"))}</th><th scope="col">${esc(t("chart.table.outside"))}</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+  // the wrapper is what's hidden: a table itself can't be shrunk, and would make phones scroll sideways
+  const table = `<div class="visually-hidden"><table><caption>${esc(t("chart.table.caption"))}</caption><thead><tr><th scope="col">${esc(t("chart.table.time"))}</th><th scope="col">${esc(t("chart.table.inside"))}</th><th scope="col">${esc(t("chart.table.outside"))}</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
 
   return { svg, table, ariaLabel };
 }

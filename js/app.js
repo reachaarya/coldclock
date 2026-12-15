@@ -3,13 +3,15 @@
 // 2. Dashboard: looks up the forecast for the saved place, runs the estimator (js/estimate.js),
 //    and shows the countdown, the "leave by" card, the temperature lines and the chart.
 //    The countdown re-runs every 30 seconds against the clock, so it really counts down.
+//    With no internet it uses the saved forecast; if that has run out, it shows the last
+//    countdown it worked out, with the plan and the safety card.
 // app.html?demo=1 shows the dashboard with the made-up Plano freeze from js/demo.js and never
 // calls any API, so it works with no internet.
 //
 // Everything the person sees comes from js/strings (English / Spanish). Text from outside
 // services (place names, weather alerts) is always inserted as plain text, never as HTML.
 
-import { estimate, isVulnerable } from "./estimate.js";
+import { estimate, isVulnerable, resultFromSaved } from "./estimate.js";
 import { demoInput } from "./demo.js";
 import { load, save } from "./store.js";
 import { t, getLang, setLang, applyStrings, splitDuration, formatDuration, formatClock } from "./i18n.js";
@@ -58,7 +60,7 @@ toggle.addEventListener("click", () => {
   setLang(getLang() === "en" ? "es" : "en");
   syncToggle();
   if (view === "setup") { showPlace(); updateProgress(); }
-  if (view === "dash") { planSig = ""; rdSig = ""; renderDash({ chart: true }); }
+  if (view === "dash") { planSig = ""; rdSig = ""; said = { level: null, at: 0 }; renderAlerts(); renderDash({ chart: true }); }
 });
 
 /* ================= views ================= */
@@ -102,22 +104,28 @@ function fromLocalInput(value) {
   return Number.isFinite(ms) ? Math.floor(ms / 1000) : null;
 }
 
-function setMsg(kind, text, icon) {
+// Text that follows the language toggle while it's on screen (applyStrings refills data-i18n).
+function tNode(key) {
+  const span = el("span", "", t(key));
+  span.dataset.i18n = key;
+  return span;
+}
+function setMsg(kind, content, icon) {
   zipMsg.className = `place-msg ${kind}`;
   zipMsg.innerHTML = icon ? svg(icon) : "";
-  zipMsg.append(document.createTextNode(text));
+  zipMsg.append(content);
 }
 
 function showPlace() {
   const name = place ? place.placeName || t("setup.yourLocation") : "";
   $("dock-place").textContent = name;
   if (place) setMsg("ok", name, ICON.ok);
-  else if (zipError && isZip(zipInput.value)) setMsg("bad", t(zipError === "network" ? "err.zipNetwork" : "err.zipNotFound"), ICON.error);
+  else if (zipError && isZip(zipInput.value)) setMsg("bad", tNode(zipError === "network" ? "err.zipNetwork" : "err.zipNotFound"), ICON.error);
 }
 
 function startLookup(zip) {
   zipError = null;
-  setMsg("", t("setup.looking"));
+  setMsg("", tNode("setup.looking"));
   const promise = lookupZip(zip)
     .then((res) => { if (zipInput.value === zip) place = { ...res, zip }; })
     .catch((e) => { if (zipInput.value === zip) { place = null; zipError = e.code || "notFound"; } })
@@ -137,7 +145,7 @@ zipInput.addEventListener("input", () => {
 });
 
 $("geo-btn").addEventListener("click", () => {
-  setMsg("", t("setup.locating"));
+  setMsg("", tNode("setup.locating"));
   myLocation()
     .then(({ lat, lon }) => {
       place = { lat, lon, placeName: null, zip: null };
@@ -145,7 +153,7 @@ $("geo-btn").addEventListener("click", () => {
       zipInput.removeAttribute("aria-invalid");
       zipError = null;
     })
-    .catch(() => setMsg("bad", t("err.geo"), ICON.error))
+    .catch(() => setMsg("bad", tNode("err.geo"), ICON.error))
     .finally(() => { if (place) showPlace(); updateProgress(); });
 });
 
@@ -230,11 +238,11 @@ function fillSetup(s) {
   syncMode(); syncSince(); showPlace(); updateProgress();
 }
 
-function showError(id, input, text) {
+function showError(id, input, key) {
   const p = $(id);
   p.hidden = false;
   p.innerHTML = svg(ICON.error);
-  p.append(document.createTextNode(text));
+  p.append(tNode(key));
   input?.setAttribute("aria-invalid", "true");
 }
 function clearErrors() {
@@ -263,7 +271,7 @@ form.addEventListener("submit", async (e) => {
     setBusy(false);
   }
   if (!place) {
-    setMsg("bad", isZip(zip) ? t(zipError === "network" ? "err.zipNetwork" : "err.zipNotFound") : t("err.zip"), ICON.error);
+    setMsg("bad", tNode(!isZip(zip) ? "err.zip" : zipError === "network" ? "err.zipNetwork" : "err.zipNotFound"), ICON.error);
     zipInput.setAttribute("aria-invalid", "true");
     invalid.push(zipInput);
   }
@@ -278,11 +286,11 @@ form.addEventListener("submit", async (e) => {
     if (since === "other") outageStart = fromLocalInput($("since-at").value);
     else if (since !== "") outageStart = now - Number(since) * H;
     const firstChip = form.querySelector('input[name="since"]');
-    if (outageStart === null) { showError("since-err", null, t("err.since")); invalid.push(since === "other" ? $("since-at") : firstChip); }
-    else if (outageStart > now + 60) { showError("since-err", $("since-at"), t("err.sinceFuture")); invalid.push($("since-at")); }
+    if (outageStart === null) { showError("since-err", null, "err.since"); invalid.push(since === "other" ? $("since-at") : firstChip); }
+    else if (outageStart > now + 60) { showError("since-err", $("since-at"), "err.sinceFuture"); invalid.push($("since-at")); }
     else if (now - outageStart > 72 * H && measured === null) {
-      showError("since-err", $("since-at"), t("err.sinceOld"));
-      showError("in-err", $("measured"), t("err.sinceOld"));
+      showError("since-err", $("since-at"), "err.sinceOld");
+      showError("in-err", $("measured"), "err.sinceOld");
       invalid.push($("measured"));
     }
     outageStart = outageStart !== null ? Math.min(outageStart, now) : null;
@@ -290,11 +298,11 @@ form.addEventListener("submit", async (e) => {
 
   // 4. thermostat
   const setpointF = parseTemp(setpoint.value);
-  if (setpointF === null || setpointF < 50 || setpointF > 85) { showError("sp-err", setpoint, t("err.setpoint")); invalid.push(setpoint); }
+  if (setpointF === null || setpointF < 50 || setpointF > 85) { showError("sp-err", setpoint, "err.setpoint"); invalid.push(setpoint); }
 
   // 5. inside now (optional)
   if (mode === "outage" && measuredRaw && (measured === null || measured < 20 || measured > 90)) {
-    showError("in-err", $("measured"), t("err.measured"));
+    showError("in-err", $("measured"), "err.measured");
     invalid.push($("measured"));
   }
 
@@ -315,10 +323,11 @@ form.addEventListener("submit", async (e) => {
   save("readings", readings);
   save("setup", setup);
   startDashboard();
+  $("main").focus({ preventScroll: true }); // the button that was focused is now hidden
 });
 
 /* ================= dashboard ================= */
-let dash = null;       // { demo, setup, series, fetchedAt, offline, alerts, r }
+let dash = null;       // { demo, setup, series, fetchedAt, offline, failed, alerts, r }
 let ticker = null;
 let lastChartAt = 0;
 let lastParts = null;
@@ -330,7 +339,7 @@ $("edit-btn").addEventListener("click", () => {
   show("setup");
   $("main").focus({ preventScroll: true });
 });
-$("retry-btn").addEventListener("click", () => { renderLoading(); loadForecast(); });
+$("retry-btn").addEventListener("click", () => { dash.failed = false; renderDash(); loadForecast(); });
 
 function startDashboard() {
   clearInterval(ticker);
@@ -353,17 +362,23 @@ function startDashboard() {
 }
 
 async function loadForecast() {
-  const { lat, lon } = dash.setup;
+  const d = dash; // if the home is edited while we wait, the late answer is ignored
+  const { lat, lon } = d.setup;
+  refreshing = true;
   try {
     const f = await getForecast(lat, lon, nowS());
-    Object.assign(dash, { series: f.series, fetchedAt: f.fetchedAt, offline: f.offline });
+    if (dash !== d) return;
+    Object.assign(d, { series: f.series, fetchedAt: f.fetchedAt, offline: f.offline, failed: false });
   } catch {
-    renderError();
-    return;
+    if (dash !== d) return;
+    if (d.series?.[d.series.length - 1].t > nowS()) d.offline = true; // keep using the one we have
+    else { d.series = null; d.failed = true; } // renderDash shows the last saved countdown, or the error message
+  } finally {
+    if (dash === d) refreshing = false;
   }
   renderDash({ chart: true });
   startTicking();
-  if (!dash.offline) coldAlerts(lat, lon).then((a) => { dash.alerts = a; renderAlerts(); });
+  if (d.series && !d.offline) coldAlerts(lat, lon).then((a) => { d.alerts = a; if (dash === d) renderAlerts(); });
 }
 
 function startTicking() {
@@ -371,17 +386,12 @@ function startTicking() {
   ticker = setInterval(tick, 30_000);
 }
 function tick() {
-  if (!dash?.series) return;
-  renderDash();
-  // keep the forecast fresh (it's cached for 30 minutes)
-  if (!dash.demo && !refreshing && nowS() - dash.fetchedAt > 30 * 60 && navigator.onLine !== false) {
-    refreshing = true;
-    getForecast(dash.setup.lat, dash.setup.lon, nowS())
-      .then((f) => { Object.assign(dash, { series: f.series, fetchedAt: f.fetchedAt, offline: f.offline }); renderDash({ chart: true }); })
-      .catch(() => {})
-      .finally(() => { refreshing = false; });
-  }
+  if (!dash || view !== "dash") return;
+  if (dash.series || dash.failed) renderDash();
+  // keep the forecast fresh (it's cached for 30 minutes), and try again after a failure
+  if (!dash.demo && !refreshing && navigator.onLine !== false && (!dash.series || nowS() - dash.fetchedAt > 30 * 60)) loadForecast();
 }
+addEventListener("online", tick); // the connection came back: update right away
 document.addEventListener("visibilitychange", () => { if (!document.hidden && view === "dash") tick(); });
 
 function setMeta() {
@@ -401,7 +411,9 @@ function setMeta() {
 }
 
 function renderLoading() {
+  dash.r = null;
   setMeta();
+  $("cd-label").hidden = false;
   $("status").hidden = true;
   $("cd").className = "night-panel on-night";
   $("cd-label").textContent = t("dash.loading");
@@ -416,12 +428,43 @@ function renderLoading() {
 
 function renderError() {
   renderLoading();
-  $("cd-label").textContent = "";
+  $("cd-label").textContent = t("dash.error"); // still names the section for screen readers
+  $("cd-label").hidden = true;
   const big = $("cd-big");
   big.hidden = false;
   big.textContent = t("dash.error");
   $("cd-lines").replaceChildren(el("p", "", t("dash.errorSub")));
   $("cd-error").hidden = false;
+}
+
+/* The last countdown is saved so it can still be shown when there is no forecast at all. It only
+   counts for the same answers: a different home or outage start must not reuse it. */
+const answersKey = (s) => JSON.stringify([s.lat, s.lon, s.mode, s.outageStart, s.setpointF, s.homeType, s.household]);
+function saveLast(r, s, now) {
+  save("last", {
+    savedAt: now, answers: answersKey(s), line: r.line, nowTempF: r.nowTempF,
+    hoursTo: { line: r.hoursTo.line, moderate: r.hoursTo.moderate, severe: r.hoursTo.severe },
+    leaveByH: r.leaveByH, belowFreezingSoon: r.belowFreezingSoon, mildWeather: r.mildWeather, minOutdoorF: r.minOutdoorF,
+  });
+}
+function loadLast(s, now) {
+  const saved = load("last");
+  return saved?.answers === answersKey(s) ? resultFromSaved(saved, { now, mode: s.mode, household: s.household }) : null;
+}
+
+/* Screen readers: the number changes every minute, which would be exhausting to hear. One hidden
+   line is announced only when the status level changes, or every 15 minutes. */
+let said = { level: null, at: 0 };
+function announce(r, now) {
+  if (view !== "dash" || (r.level === said.level && now - said.at < 15 * 60)) return;
+  const live = $("cd-live");
+  const status = t(`level.${r.level}`);
+  const h = r.hoursTo.line;
+  live.setAttribute("aria-live", r.level === "act" && said.level !== null && said.level !== "act" ? "assertive" : "polite");
+  live.textContent = r.mildWeather ? t("dash.mild")
+    : h === 0 ? `${status}. ${t("dash.below", { line: r.line })}`
+    : `${status}. ${$("cd-label").textContent}: ${h === null ? t("dur.long") : formatDuration(h)}.`;
+  said = { level: r.level, at: now };
 }
 
 function setNumber(hours) {
@@ -453,21 +496,21 @@ function setNumber(hours) {
 }
 
 function renderDash({ chart = false } = {}) {
-  if (!dash?.series) { if (dash && !dash.demo) renderLoading(); return; }
+  if (!dash) return;
+  if (!dash.series && !dash.failed) { renderLoading(); return; }
   const now = nowS();
   const s = dash.setup;
-  const measured = s.mode === "outage" ? getReadings() : [];
-  let r;
+  let r = null;
   try {
-    r = estimate({
-      now, mode: s.mode, outageStart: s.outageStart, setpointF: s.setpointF,
-      measured,
-      homeType: s.homeType, household: s.household, outdoor: dash.series,
-    });
-  } catch {
-    renderError();
-    return;
-  }
+    r = dash.series
+      ? estimate({
+        now, mode: s.mode, outageStart: s.outageStart, setpointF: s.setpointF,
+        measured: s.mode === "outage" ? getReadings() : [],
+        homeType: s.homeType, household: s.household, outdoor: dash.series,
+      })
+      : loadLast(s, now);
+  } catch { /* shown as an error below */ }
+  if (!r) { renderError(); return; }
   dash.r = r;
   const hours = r.hoursTo.line;
   const level = r.level;
@@ -483,7 +526,8 @@ function renderDash({ chart = false } = {}) {
   $("cd").className = `night-panel on-night ${PANEL[level]}`;
 
   setMeta();
-  $("cd-error").hidden = true;
+  $("cd-error").hidden = !r.fromSaved;
+  $("cd-label").hidden = false;
   $("cd-label").textContent = t(s.mode === "prepare" ? "dash.labelPrepare" : "dash.label", { line });
 
   // the countdown itself
@@ -491,7 +535,10 @@ function renderDash({ chart = false } = {}) {
   const big = $("cd-big");
   const temp = Math.round(r.nowTempF);
   const inside = el("p");
-  {
+  if (r.fromSaved) {
+    const [before, after] = t("dash.savedAt", { time: "\u0000" }).split("\u0000");
+    inside.append(before, el("span", "num", formatClock(r.savedAt, now)), after);
+  } else {
     const [before, after] = t(`dash.inside.${r.nowSource}`, { temp: "\u0000" }).split("\u0000");
     inside.append(before, el("span", "num", `${temp}`), after);
   }
@@ -513,7 +560,7 @@ function renderDash({ chart = false } = {}) {
       const [b1, a1] = t("dash.around", { time: "\u0000" }).split("\u0000");
       around.append(b1, el("span", "num", formatClock(now + hours * H, now)), a1);
       lines.push(around);
-      const [fast, slow] = r.hoursToRange.line;
+      const [fast, slow] = r.hoursToRange?.line ?? [null, null];
       if (fast !== null) {
         lines.push(el("p", "", t("dash.range", { from: formatDuration(fast), to: slow === null ? t("dur.long") : formatDuration(slow) })));
       }
@@ -524,8 +571,11 @@ function renderDash({ chart = false } = {}) {
 
   // offline notice
   const off = $("cd-offline");
-  off.hidden = !dash.offline;
-  if (dash.offline) { off.innerHTML = svg(ICON.offline); off.append(el("span", "", t("dash.offline", { time: formatClock(dash.fetchedAt, now) }))); }
+  off.hidden = !dash.offline && !r.fromSaved;
+  if (!off.hidden) {
+    const text = r.fromSaved ? t("dash.offlineLast") : t("dash.offline", { time: formatClock(dash.fetchedAt, now) });
+    if (off.textContent !== text) { off.innerHTML = svg(ICON.offline); off.append(el("span", "", text)); }
+  }
 
   // the lit window: what to do
   const card = $("leave-card");
@@ -555,9 +605,12 @@ function renderDash({ chart = false } = {}) {
   $("credit-demo").hidden = !dash.demo;
   $("key-readings").hidden = !r.readings.length;
 
-  // the chart: redrawn on load, on language change, and every 5 minutes
+  // the chart: redrawn on load, on language change, and every 5 minutes (it needs a forecast)
   $("dash-body").hidden = false;
-  if (chart || now - lastChartAt >= 300) {
+  $("chart-card").hidden = Boolean(r.fromSaved);
+  if (r.fromSaved) $("readings").hidden = true;
+  if (r.fromSaved) lastChartAt = 0;
+  else if (chart || now - lastChartAt >= 300) {
     lastChartAt = now;
     const c = renderChart({ r, now, outdoor: dash.series, readings: r.readings, setpointF: r.anchor.tempF });
     $("chart").innerHTML = c.svg + c.table;
@@ -566,12 +619,13 @@ function renderDash({ chart = false } = {}) {
   }
 
   renderPlan(r, now);
-  renderReadings(r);
+  if (!r.fromSaved) renderReadings(r);
   renderCheckin();
+  announce(r, now);
   $("card-link").href = `./card.html?lang=${getLang()}`;
 
   // remember the last result, for offline display later
-  if (!dash.demo) save("last", { savedAt: now, hoursToLine: hours, line, level, nowTempF: r.nowTempF, placeName: s.placeName });
+  if (!dash.demo && !r.fromSaved) saveLast(r, s, now);
 }
 
 let chartObserver = null;
@@ -593,12 +647,16 @@ function renderAlerts() {
     div.innerHTML = svg(ICON.warning);
     const body = el("span");
     const title = el("span");
-    title.append(el("b", "", a.event), ` ${t("dash.alertFrom")}`);
+    const event = el("b", "", a.event);
+    event.lang = "en"; // the Weather Service writes its alerts in English
+    title.append(event, ` ${t("dash.alertFrom")}`);
     if (a.headline) {
       const details = el("details");
       const summary = el("summary");
       summary.append(title);
-      details.append(summary, el("p", "", a.headline));
+      const headline = el("p", "", a.headline);
+      headline.lang = "en";
+      details.append(summary, headline);
       body.append(details);
     } else {
       body.append(title);
@@ -694,7 +752,7 @@ $("rd-form").addEventListener("submit", (e) => {
   const input = $("rd-input");
   const v = parseTemp(input.value);
   if (v === null || v < 20 || v > 90) {
-    showError("rd-err", input, t("err.measured"));
+    showError("rd-err", input, "err.measured");
     input.focus();
     return;
   }
@@ -772,7 +830,7 @@ function currentMessage() {
   const next = formatClock(now + everyH * H, now);
   const time = formatClock(now, now);
   const h = r?.hoursTo.line;
-  const counting = r && dash.setup.mode === "outage" && !r.mildWeather && h !== null && h > 0;
+  const counting = r && !r.fromSaved && dash.setup.mode === "outage" && !r.mildWeather && h !== null && h > 0;
   return checkinMessage(t, counting
     ? { time, temp: Math.round(r.nowTempF), left: formatDuration(h), line: r.line, next }
     : { time, next });
@@ -832,3 +890,6 @@ if (DEMO) {
   fillSetup(null);
   show("setup");
 }
+
+/* ================= offline (sw.js) ================= */
+navigator.serviceWorker?.register("./sw.js").catch(() => { /* the app works without it, just not offline */ });
