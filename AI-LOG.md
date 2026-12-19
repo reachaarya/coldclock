@@ -205,3 +205,13 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in)_
 - What I learned: _(fill in)_
+
+## Checkpoint 10: Video script and Devpost text (Dec 19, 2026), waiting on the human
+- Claude Code wrote:
+  - `docs/video-script.md`: a script of about 3 minutes 30 seconds, with what to click and what to say. The steps were rehearsed on the live site in Microsoft Edge.
+  - `docs/devpost.md`: text for each Devpost heading. Facts come from PLAN section 1, the site, the tests and this log.
+- Changed from the PLAN draft: it had lines like "this ESP32 sensor I built" and "I wrote and tested the model". This log doesn't support those, so the script says what is true today and lists what can only be said if it happens.
+- Waiting on the human: record and upload the video, and fill in every **[FILL IN]** in `docs/devpost.md` (inspiration, AI disclosure, what you learned) in your own words.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_
