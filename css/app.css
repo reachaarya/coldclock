@@ -5,6 +5,9 @@
    warm lit window, the same motif as the landing hero. The status level lives in the header
    pill so it is visible while you scroll. Status changes only change color (400ms). */
 
+/* Full height from the start: both views are hidden until the script picks one, and without this the
+   footer would flash at the top and then get pushed down. */
+.app main { min-height: 100vh; }
 .app-main { padding: 0 0 var(--sp-8); }
 .page-title { font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 300; letter-spacing: -0.035em; line-height: 1.04; }
 .page-intro { margin-top: var(--sp-3); color: var(--night-text-2); font-size: 1.11rem; }
@@ -256,19 +259,11 @@
 .app-main { padding-top: var(--sp-6); }
 .chart-key i.dot { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--chart-indoor); }
 
-/* mockup-only level switcher: a small pill in the corner, out of the way */
-.mock-switch {
-  position: fixed; z-index: 60; left: 12px; bottom: 12px; display: flex; gap: 4px; align-items: center;
-  padding: 4px 6px 4px 12px; border-radius: var(--r-pill); background: var(--night); color: var(--night-text-2); font-size: var(--fs-xs);
-}
-.mock-switch a { color: var(--night-text); padding: 4px 8px; border-radius: var(--r-pill); }
-.mock-switch a[aria-current] { background: var(--amber); color: var(--night); font-weight: 600; text-decoration: none; }
-
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.lite) .leave-card { animation: rise 600ms var(--ease-out) 240ms both; }
   /* act now: the red window glows up once, then holds still (no loop) */
-  html:not(.lite) .lvl-act .leave-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 0 rgba(255, 120, 90, 0.55); animation: act-glow 1400ms var(--ease-out) 700ms 1 both; }
+  html:not(.lite) .lvl-act .leave-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 3px solid rgb(255, 120, 90); opacity: 0; animation: act-glow 1400ms var(--ease-out) 700ms 1 both; }
   html:not(.lite) .overlap > * { animation: rise 600ms var(--ease-out) 300ms both; }
   html:not(.lite) .overlap > *:nth-child(2) { animation-delay: 360ms; }
   /* countdown: only the digit group that changed crossfades */
@@ -280,7 +275,7 @@
   .js [data-draw].is-in .chart .indoor, .js [data-draw].is-in .chart .band { opacity: 1; transition: opacity var(--dur-slow) var(--ease-out) 700ms; }
   .js [data-draw].is-in .chart .mark, .js [data-draw].is-in .chart .mark-l { opacity: 1; transition: opacity var(--dur-base) var(--ease-out) 1000ms; }
 }
-@keyframes act-glow { from { box-shadow: 0 0 0 0 rgba(255, 120, 90, 0.55); } to { box-shadow: 0 0 0 18px rgba(255, 120, 90, 0); } }
+@keyframes act-glow { from { opacity: 0.7; transform: none; } to { opacity: 0; transform: scale(1.05); } }
 @keyframes digit { from { opacity: 0; transform: translateY(-0.12em); } to { opacity: 1; transform: none; } }
 
 /* with no leave card (an error, or mild weather), keep the buttons clear of the rooftops */

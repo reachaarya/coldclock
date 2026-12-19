@@ -78,11 +78,11 @@ export default {
   // who it's for
   "who.title": "Built for the people most at risk",
   "who.older.b": "Older adults living alone",
-  "who.older.s": "A \"leave by\" time, and \"I'm OK\" texts to family on a schedule.",
+  "who.older.s": "A \"leave by\" time, and \"I'm OK\" texts ready to send to family.",
   "who.baby.b": "Babies",
   "who.baby.s": "Uses the 64°F safe line, not the adult one.",
   "who.medical.b": "People on oxygen or dialysis",
-  "who.medical.s": "Tells you to go somewhere with power, right away.",
+  "who.medical.s": "Reminds you to check the battery, and to go somewhere with power if it won't last.",
   "who.insulin.b": "People who need insulin",
   "who.insulin.s": "How long it stays good without a fridge.",
   "who.spanish.b": "Spanish speakers",
@@ -99,7 +99,7 @@ export default {
 
   // safety card promo
   "card.title": "Print the safety card before the storm",
-  "card.text": "One page, in English and Spanish. Put it on the fridge. It works when nothing else does.",
+  "card.text": "One sheet: English on the front, Spanish on the back. Put it on the fridge. It works with no power and no internet.",
   "card.cta": "Open the safety card",
   "card.thumb.co": "Carbon monoxide",
   "card.thumb.warm": "Stay warm",
@@ -188,6 +188,7 @@ export default {
   "dash.label": "Time until your home drops below {line}°F",
   "dash.labelPrepare": "If the power goes out now: time until your home drops below {line}°F",
   "dash.long": "More than 3 days",
+  "dash.belowMeasured": "Your home is below {line}°F now.",
   "dash.below": "Your home may be below {line}°F now. Add a reading to check.",
   "dash.around": "Around {time}",
   "dash.range": "Could be {from} to {to}",
@@ -273,7 +274,7 @@ export default {
   "p_insulin": "Keep the fridge closed. Unopened insulin can be kept at room temperature (59–86°F) for up to 28 days. Never use insulin that has frozen.",
   "p_pets": "Bring pets inside, into your warm room.",
   "p_leave": "Leave for a warm place: family or friends with power, or a warming center (call 2-1-1). Go early, before the roads and your home get worse.",
-  "p_fridge": "The fridge has been off about 4 hours. Throw away meat, milk and leftovers from it. A full freezer stays safe about 48 hours (24 if half full).",
+  "p_fridge": "After about 4 hours with no power, throw away meat, milk and leftovers from the fridge. A full freezer stays safe about 48 hours (24 if half full).",
   "p_moderate": "Below 50°F inside. Watch for hypothermia: shivering, confusion, slurred speech, very sleepy. Don't let anyone sleep alone in the cold.",
   "p_severe": "Below 40°F inside: severe danger. Go somewhere warm now. Call 911 if anyone is confused, very sleepy, or has stopped shivering.",
   "p_prepare": "Before the storm: charge everything, find your nearest warming center (call 2-1-1), fill your car's gas tank, and print the safety card.",
@@ -300,6 +301,7 @@ export default {
   "sensor.simDone": "Simulation finished: 6 hours of readings in 36 seconds.",
   "sensor.reset": "Reset demo",
   "tau.preset": "Using the typical cooling speed for your type of home. Add 2 readings at least 30 minutes apart to learn your home's real speed.",
+  "tau.learnedOne": "Learned from your reading: your home is losing heat {speed} a typical {home}.",
   "tau.learned": "Learned from your readings: your home is losing heat {speed} a typical {home}.",
   "tau.faster": "faster than",
   "tau.slower": "slower than",
@@ -332,13 +334,13 @@ export default {
 
   // ===== dashboard: safety card link =====
   "sc.linkTitle": "Safety card",
-  "sc.linkText": "One page in English and Spanish. Print it while you still can.",
+  "sc.linkText": "One sheet: English on the front, Spanish on the back. Print it while you still can.",
   "sc.linkCta": "Open or print the safety card",
 
   // ===== card.html =====
   "cardpage.title": "ColdClock: winter power outage safety card",
   "cardpage.h": "Print this before the storm.",
-  "cardpage.intro": "One page in English and Spanish. Put it on the fridge. It works when your phone and the internet don't.",
+  "cardpage.intro": "One sheet: English on the front, Spanish on the back. Put it on the fridge. It works when your phone and the internet don't.",
   "cardpage.print": "Print the card",
   "cardpage.both": "Both languages, English front and Spanish back",
   "cardpage.back": "Back to my countdown",

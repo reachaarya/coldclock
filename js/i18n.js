@@ -40,7 +40,9 @@ export function t(key, vars = {}) {
 // The same lookup in a given language (the safety card prints both languages at once).
 export function tIn(language, key, vars = {}) {
   const raw = (TABLES[language] ?? en)[key] ?? en[key] ?? key;
-  return raw.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`));
+  const text = raw.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? String(vars[name]) : `{${name}}`));
+  // Spanish says "la 1:26" but "las 2:26"
+  return language === "es" ? text.replace(/\b([Ll])as (?=1:\d)/g, "$1a ") : text;
 }
 
 export function applyStrings(root = document) {

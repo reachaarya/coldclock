@@ -56,6 +56,12 @@ function el(tag, cls, text) {
   return e;
 }
 
+// Below the line already. If that comes from a thermometer, say so plainly instead of asking for one.
+const belowText = (r) => t(r.nowSource === "measured" ? "dash.belowMeasured" : "dash.below", { line: r.line });
+
+// The words before and after a time, so the time itself can be styled.
+const aroundTime = (key, time) => t(key, { time }).split(time);
+
 /* ================= words ================= */
 const toggle = $("lang-toggle");
 const syncToggle = () => { toggle.lang = getLang() === "en" ? "es" : "en"; };
@@ -407,7 +413,7 @@ function setMeta() {
   if (dash.demo) meta.append(el("span", "demo-tag", t("widget.demo")));
   meta.append(el("span", "", dash.demo ? t("dash.demoPlace") : s.placeName || t("setup.yourLocation")));
   if (s.mode === "outage" && Number.isFinite(s.outageStart)) {
-    const [before, after] = t("dash.since", { time: "\u0000" }).split("\u0000");
+    const [before, after] = aroundTime("dash.since", formatClock(s.outageStart, nowS()));
     const span = el("span", "", before);
     span.append(el("span", "num", formatClock(s.outageStart, nowS())), after);
     meta.append(span);
@@ -468,7 +474,7 @@ function announce(r, now) {
   const h = r.hoursTo.line;
   live.setAttribute("aria-live", r.level === "act" && said.level !== null && said.level !== "act" ? "assertive" : "polite");
   live.textContent = r.mildWeather ? t("dash.mild")
-    : h === 0 ? `${status}. ${t("dash.below", { line: r.line })}`
+    : h === 0 ? `${status}. ${belowText(r)}`
     : `${status}. ${$("cd-label").textContent}: ${h === null ? t("dur.long") : formatDuration(h)}.`;
   said = { level: r.level, at: now };
 }
@@ -542,7 +548,7 @@ function renderDash({ chart = false } = {}) {
   const temp = Math.round(r.nowTempF);
   const inside = el("p");
   if (r.fromSaved) {
-    const [before, after] = t("dash.savedAt", { time: "\u0000" }).split("\u0000");
+    const [before, after] = aroundTime("dash.savedAt", formatClock(r.savedAt, now));
     inside.append(before, el("span", "num", formatClock(r.savedAt, now)), after);
   } else {
     const [before, after] = t(`dash.inside.${r.nowSource}`, { temp: "\u0000" }).split("\u0000");
@@ -556,14 +562,14 @@ function renderDash({ chart = false } = {}) {
   } else if (hours === 0) {
     $("cd-number").hidden = true;
     big.hidden = false;
-    big.textContent = t("dash.below", { line });
+    big.textContent = belowText(r);
     lines.push(inside);
   } else {
     big.hidden = true;
     setNumber(hours);
     if (hours !== null) {
       const around = el("p");
-      const [b1, a1] = t("dash.around", { time: "\u0000" }).split("\u0000");
+      const [b1, a1] = aroundTime("dash.around", formatClock(now + hours * H, now));
       around.append(b1, el("span", "num", formatClock(now + hours * H, now)), a1);
       lines.push(around);
       const [fast, slow] = r.hoursToRange?.line ?? [null, null];
@@ -784,7 +790,7 @@ function renderReadings(r) {
     learned.textContent = t("tau.preset");
   } else {
     const speed = r.tau < r.tauPreset * 0.9 ? "tau.faster" : r.tau > r.tauPreset * 1.1 ? "tau.slower" : "tau.same";
-    const [before, after] = t("tau.learned", { speed: "\u0000", home: t(`home.${s.homeType}`) }).split("\u0000");
+    const [before, after] = t(r.tauSource === "fittedMany" ? "tau.learned" : "tau.learnedOne", { speed: "\u0000", home: t(`home.${s.homeType}`) }).split("\u0000");
     learned.replaceChildren(before, el("b", "", t(speed)), after);
     if (r.tauSource === "fittedMany") learned.append(" ", t("tau.fromN", { n: r.readings.length }));
   }

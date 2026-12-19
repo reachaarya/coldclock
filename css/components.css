@@ -216,7 +216,7 @@
   display: flex; align-items: center; gap: var(--sp-2);
   padding: 0 8px 0 14px; border-radius: var(--r-pill);
   background: var(--night-glass); border: 1px solid var(--night-line); color: var(--night-text);
-  transition: background-color var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
+  transition: background-color var(--dur-slow) var(--ease-out);
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .site-header { -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }

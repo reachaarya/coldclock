@@ -168,7 +168,7 @@ Also append to `AI-LOG.md` (section 13.3) what Claude wrote and what the human w
 2. **See the countdown:** "About 6 h 40 min until your home drops below 64°F," with a range ("could be 4 h 50 min to 9 h 10 min"), the clock time ("around 9:40 PM Tue"), and a status color.
 3. **Follow the plan:** grouped into *Right now*, *Before [time]*, and *Later*. The most dangerous mistakes (carbon monoxide) are always first.
 4. **Make it more accurate:** type in a thermometer reading any time. ColdClock re-learns how fast *this* home is cooling and updates everything.
-5. **Stay connected:** send "I'm OK" texts to a named person on a schedule; add calendar reminders for the next check-in.
+5. **Stay connected:** write "I'm OK" texts ready to send to a named person; add calendar reminders for the next check-in.
 6. **Print the safety card** before the storm; it also works with no internet.
 
 **Two modes:**
@@ -549,7 +549,7 @@ Desktop (≥ 1024px): left column sticky (status strip, location line, countdown
 
 **Behavior:**
 - The countdown ticks every 30 seconds (relative to the saved start time). No seconds shown, because they create stress and add nothing.
-- When the countdown passes 0 for the danger line, the block switches to "Your home may be below 64°F now. Add a reading to check." and status goes to ACT NOW.
+- When the countdown passes 0 for the danger line, the block switches to "Your home may be below 64°F now. Add a reading to check." and status goes to ACT NOW. If that comes from a reading the person just typed in, it says "Your home is below 64°F now." instead.
 - Plan checkboxes persist in storage per outage.
 - "Edit" returns to setup with fields filled.
 
@@ -940,7 +940,7 @@ If the sensor isn't found: `{"ok":false,"error":"no sensor"}`. Board: "XIAO_ESP3
 - `p_insulin`: "Keep the fridge closed. Unopened insulin can be kept at room temperature (59–86°F) for up to 28 days. Never use insulin that has frozen."
 - `p_pets`: "Bring pets inside, into your warm room."
 - `p_leave`: "Leave for a warm place: family or friends with power, or a warming center (call 2-1-1). Go early, before the roads and your home get worse."
-- `p_fridge`: "The fridge has been off about 4 hours. Throw away meat, milk and leftovers from it. A full freezer stays safe about 48 hours (24 if half full)."
+- `p_fridge`: "After about 4 hours with no power, throw away meat, milk and leftovers from the fridge. A full freezer stays safe about 48 hours (24 if half full)."
 - `p_moderate`: "Below 50°F inside. Watch for hypothermia: shivering, confusion, slurred speech, very sleepy. Don't let anyone sleep alone in the cold."
 - `p_severe`: "Below 40°F inside: severe danger. Go somewhere warm now. Call 911 if anyone is confused, very sleepy, or has stopped shivering."
 - `p_prepare`: "Before the storm: charge everything, find your nearest warming center (call 2-1-1), fill your car's gas tank, and print the safety card."
@@ -1020,7 +1020,7 @@ Test matrix: iPhone Safari, Android Chrome, desktop Chrome, desktop Safari or Fi
 | 0:20–1:20 | Fill setup as a grandma in Plano: 65+, insulin, power out 3 h ago, heat at 68 → countdown | "Here's ColdClock. Four questions. It says this home drops below 64°F, the safe minimum for older adults, around 9:40 tonight, and she should leave by 7:40." |
 | 1:20–1:50 | Scroll the plan | "Then a plan in order. Carbon monoxide first, because in that one week there were more than 1,400 CO poisonings in Texas, and 42% were kids." |
 | 1:50–2:30 | Add a reading (or the ESP32 / simulated sensor), countdown shortens | "Every house is different. Add a thermometer reading, or plug in this ESP32 sensor I built, and ColdClock learns how fast *this* house is losing heat. This one's draftier than average, so the countdown just dropped by two hours." |
-| 2:30–2:50 | Check-in SMS + safety card in Spanish + offline | "It texts a family member 'I'm OK' on a schedule, works in Spanish, and works offline once loaded." |
+| 2:30–2:50 | Check-in SMS + safety card in Spanish + offline | "It writes an 'I'm OK' text to a family member, ready to send, works in Spanish, and works offline once loaded." |
 | 2:50–3:20 | `how.html` formula + limitations + what's next | "Under the hood it's Newton's law of cooling, run through the real forecast. I wrote and tested the model; here's what AI helped with. It's an estimate, not a guarantee. Next: learning from smart thermostats before the outage." |
 
 Rules: show something working by 0:30; record the real live URL; no slides except the first line; speak with energy; captions on.

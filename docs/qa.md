@@ -44,12 +44,45 @@ check the same rules with fixed numbers.
 - Checkpoint 6: changing the language left error messages and weather alerts in the old language, and turned the "Couldn't get the weather forecast" screen into a loading message that never ended. Fixed.
 - Checkpoint 6: Spanish times on another day read "antes de las mar 12:02 a.m."; now "antes de las 12:02 a.m. (mar)".
 
+- Checkpoint 9: after typing in a reading below the line, the app still said "may be below 64°F now. Add a reading to check." It now says "Your home is below 64°F now." Fixed.
+- Checkpoint 9: the app page jumped while loading, because the footer started at the top (layout shift 0.278, now 0). Fixed.
+- Checkpoint 9: the rooftops stopped short of the right edge on every page. Fixed.
+- Checkpoint 9: the "Act now" glow animated a shadow, which the design rules don't allow. It now uses only opacity and scale. Fixed.
+- Checkpoint 9: some sentences promised too much or were out of step with the app: texts "on a schedule" (the app writes them, you send them), "One page" for a card that prints on two sides, a fridge message that said the power had been off 4 hours before it had, and "readings" when there was one. Spanish times at 1 o'clock said "las 1:26" instead of "la 1:26". Fixed.
+
 ## Checkpoint 6: offline, Spanish, accessibility
 
 - [ ] **Offline on a phone:** open the live site once, wait 5 seconds, turn on airplane mode, reopen `app.html`. The countdown, plan and safety card still work.
 - [ ] **Lighthouse:** Chrome DevTools > Lighthouse > tick Accessibility > Analyze, on index, app, app?demo=1, card and how. Target 95 or more.
 - [ ] **Spanish:** a native speaker reads every screen and the printed card.
 - [ ] **Screen reader** (VoiceOver or TalkBack): the countdown is read once on load, then only when the level changes or every 15 minutes.
+
+## Checkpoint 9: full QA pass (PLAN 12.3), Dec 19, 2026
+
+Desktop checks ran in Microsoft Edge with scripts that fill in the real form. "Phone-size" means an
+Edge window 390px wide, not a real phone.
+
+| Check | Desktop Edge | iPhone Safari | Android Chrome |
+|---|---|---|---|
+| Setup with ZIP 75024 and 75093; bad ZIP 00000 shows an error; "Use my location" allowed and denied | Pass | To do | To do |
+| Outage with and without a typed temperature; prepare mode | Pass | To do | To do |
+| All four levels reachable; mild weather message | Pass | To do | To do |
+| Every plan rule can be triggered (15 of 15) | Pass | To do | To do |
+| Add a reading, remove it, reading out of range, reading above the thermostat | Pass | To do | To do |
+| Check-in text has the right words and number; calendar file has an alert; copy button | Pass (file and link checked) | To do: opens Messages and Calendar | To do: opens Messages and Calendar |
+| Card prints 2 pages with both languages, 1 page with one | Pass | To do | To do |
+| Español changes every word, dates and errors | Pass | To do | To do |
+| Offline after one visit: app, last countdown, card, demo | Pass | To do | To do |
+| Add to home screen, opens on its own | Not tested | To do | To do |
+| 200% zoom (no sideways scroll, 320 to 760px), keyboard only, contrast | Pass | To do: VoiceOver | To do: TalkBack |
+| Screen reader text: on load, on level change, every 15 minutes | Pass (text checked, not heard) | To do | To do |
+| Demo with no internet | Pass | To do | To do |
+
+**Not tested:** desktop Safari and Firefox (not installed here), and desktop Chrome (broken on this PC, see the note at the end).
+
+**Speed, on a simulated slow phone** (1.6 Mbps, 4x slower processor, nothing saved): main content shows in 1.1 to 2.1 seconds, layout shift is 0, and each page downloads 224 to 291 KB, all from our own site. This is not a Lighthouse score. Run Lighthouse in a working Chrome or Edge to get one.
+
+**Source links:** all open except the two CDC pages, which block automated checks. Click those by hand.
 
 ## Before every deploy
 

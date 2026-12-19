@@ -189,3 +189,19 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in)_
 - What I learned: _(fill in)_
+
+## Checkpoint 9: Freeze and polish (Dec 19, 2026)
+- Claude Code did:
+  - Re-read every string in both languages and fixed the ones that were unclear or promised too much (listed in `docs/qa.md`, "Bugs found").
+  - Ran the full QA pass from PLAN 12.3 in Microsoft Edge. Results and what still needs a real phone are in `docs/qa.md`.
+  - Fixed the bugs it found: the message after a reading below the line, the page jumping while it loads, rooftops that stopped short, and a glow that broke the animation rule.
+  - Wrote the full `README.md`.
+  - Deleted `mockups/` and its leftover CSS. The committed files are still in git history. `mockups/styles.html` was never committed, so it went to the Recycle Bin.
+  - Offline version is now `cc-v3`, so returning visitors get these files.
+- 71 tests pass.
+- Changed in PLAN.md to match the app: the app writes "I'm OK" texts and you send them, the fridge message, and the message after a reading below the line.
+- **Not checked:** real iPhone and Android, Safari, Firefox, a Lighthouse score, the two CDC links, and the Spanish by a native speaker.
+- Left as is: the chart lines "draw" themselves once using a line-dash animation. That isn't strictly transform, opacity or color, but it was in the approved design.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_
