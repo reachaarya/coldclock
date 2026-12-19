@@ -151,3 +151,18 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in)_
 - What I learned: _(fill in)_
+
+## Checkpoint 7: Deploy (Dec 19, 2026), waiting on phone tests
+- Claude Code did:
+  - Turned on GitHub Pages (main branch, root). Live: https://reachaarya.github.io/coldclock/
+  - Added an empty `.nojekyll` file, so GitHub publishes the files as they are and doesn't run its Jekyll site builder over the Markdown docs. Put the live link in the README.
+- Checked on the live site (headless Chrome and curl):
+  - Every page, script, style, icon and font returns 200 with the right type. The social preview image uses the live address. A missing page returns 404.
+  - Real setup with ZIP 75024 (Plano, TX), "3 h ago" and "Someone 65 or older": countdown, Watch level, chart, 7 plan steps, 168 forecast hours. No errors.
+  - Chrome reports no manifest or install problems, so "Add to home screen" should be offered.
+  - Offline worker: on one run it was active, controlling the page, with all 32 files saved.
+- **Not checked:** the full offline reload on the live site. During testing, the Chrome copy I start from the command line stopped being able to save anything to its offline storage. That happened on the live site and on my local server, where the same code passed at Checkpoint 6. Installed Chrome is 159.0.8154.108, but the tests ran 159.0.8154.58, so a half-applied Chrome update is the likely cause. The offline steps are for a real phone (`docs/qa.md`).
+- Waiting on the human: iPhone and Android tests (setup, countdown, SMS button, .ics, add to home screen, offline), and a friend finishing the flow in under a minute.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_
