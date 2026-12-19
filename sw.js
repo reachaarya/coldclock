@@ -13,7 +13,7 @@
 // seeing the old files until this number changes.
 // test/offline.test.mjs fails if a file is missing from FILES or no longer exists.
 
-const VERSION = "cc-v1";
+const VERSION = "cc-v2";
 
 const FILES = [
   "./",
@@ -40,6 +40,7 @@ const FILES = [
   "./js/landing.js",
   "./js/model.js",
   "./js/plan.js",
+  "./js/sensor.js",
   "./js/store.js",
   "./js/strings/en.js",
   "./js/strings/es.js",

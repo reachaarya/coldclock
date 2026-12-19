@@ -166,3 +166,26 @@ What AI wrote vs. what I wrote or decided. I use this to write the AI disclosure
 - I wrote / changed by hand: _(fill in)_
 - Decisions I made: _(fill in)_
 - What I learned: _(fill in)_
+
+### Checkpoint 7 follow-up (Dec 19, 2026)
+- The full offline reload on the live site now passes, in Microsoft Edge: one visit, network cut, browser restarted, and all four pages and the demo opened with the countdown running.
+- Chrome on the development PC also crashes on plain math on a blank page, so its earlier failures say nothing about ColdClock.
+
+## Checkpoint 8 (optional): USB temperature sensor (Dec 19, 2026)
+- Claude Code wrote:
+  - `firmware/coldclock_sensor/coldclock_sensor.ino` (wiring and Arduino settings in the comment at the top): reads the DS18B20 probe every 10 seconds and sends one line of JSON over USB.
+  - `js/sensor.js` (plain-English comment at the top): reads those lines in Chrome or Edge, ignores bad ones, saves a reading at most every 5 minutes, and simulates a sensor for the demo.
+  - "Make it more accurate" card: connect, disconnect, live temperature, and messages for a missing probe or an unplugged board. In the demo, "Simulate a sensor (demo)" plays 6 hours in 36 seconds. The simulated home cools faster than its preset, so the countdown drops as the app learns.
+  - Tests: new `test/sensor.test.mjs`. 71 tests pass.
+- Checked (Microsoft Edge):
+  - **With a fake USB board:** a reading reached the chart in under half a second; garbage and the 185°F glitch were ignored; a reading 1 minute later wasn't saved and one 5 minutes later was; a missing probe, unplugging and disconnecting all worked.
+  - **Simulation:** the countdown went from 6 h 4 min to 2 h 35 min on the first reading, then kept falling until the home was below 64°F.
+  - Both languages, seven widths, text contrast, and offline with the new file list.
+- **Not checked:** the real board. The firmware hasn't been compiled or run.
+- Decisions Claude made (check these):
+  - **Changed a math rule:** PLAN learned from a single reading only when there was exactly one, so adding a second one within 30 minutes threw away what the first had taught. Now the latest reading is used until the readings span 30 minutes. PLAN 8.4 and the tests are updated.
+  - **Readings list:** newest first, with only the latest 5 shown until you open "Show all".
+  - **Offline version** is now `cc-v2`, so returning visitors get these files.
+- I wrote / changed by hand: _(fill in)_
+- Decisions I made: _(fill in)_
+- What I learned: _(fill in)_

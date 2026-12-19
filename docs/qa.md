@@ -55,3 +55,12 @@ check the same rules with fixed numbers.
 
 - [ ] Change `VERSION` in `sw.js` ("cc-v1" to "cc-v2", and so on). Without this, people who already visited keep the old files.
 - [ ] `npm test` passes (it fails if a new file is missing from the offline list).
+
+## Checkpoint 8: USB sensor (optional)
+
+- [ ] **Real board:** flash `firmware/coldclock_sensor/coldclock_sensor.ino`, open the live site in Chrome or Edge on a computer, set up a home with the power out, then "Connect a USB sensor". A reading shows on the chart within 15 seconds of plugging in.
+- [ ] Close the Arduino Serial Monitor first: only one program can use the USB port at a time.
+- [ ] Pull out the probe's data wire: "it can't find the temperature probe". Unplug the board: "Sensor disconnected."
+- [ ] Demo: "Simulate a sensor (demo)" plays for 36 seconds, the countdown drops, and "Reset demo" starts over.
+
+Note: Chrome 159.0.8154.108 on the development PC crashes on plain math on a blank page, with no ColdClock code. It stops when Chrome's "Maglev" optimizer is off. Microsoft Edge on the same PC is fine, so browser checks and the demo video should use Edge there until Chrome is repaired.

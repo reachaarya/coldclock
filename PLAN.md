@@ -648,7 +648,7 @@ export function dangerLine(household) { // household: {older, baby, medical, ins
 3. **Choose τ** (`tauSource`):
    - Collect readings `R` = measured readings after `anchor.t`, sorted by time, that are **below** the anchor temp. (A reading at or above the setpoint means something is heating the home: a fireplace, sun, people. In that case don't fit; just restart the simulation from that reading.)
    - If `R.length ≥ 2` and they span ≥ 30 minutes → `tau = fitTau([anchor, ...R], averageOutdoor(outdoor, anchor.t, last(R).t))`, `tauSource = "fittedMany"`.
-   - Else if `R.length === 1` and it's ≥ 1 h after the anchor and ≥ 1°F below it → `tau = fitTau([anchor, R[0]], avgOut)` (the formula works with one point), `tauSource = "fittedOne"`.
+   - Else if the latest reading is ≥ 1 h after the anchor and ≥ 1°F below it → `tau = fitTau([anchor, last(R)], avgOut)` (also when there are several readings that don't span 30 minutes yet; changed at Checkpoint 8) (the formula works with one point), `tauSource = "fittedOne"`.
    - Else `tau = tauPreset`, `tauSource = "preset"`.
    - If fitting returns null → fall back to preset.
 4. **Current indoor temp** (`nowTempF`, `nowSource`):

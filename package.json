@@ -6,7 +6,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "node --test test/model.test.mjs test/estimate.test.mjs test/plan.test.mjs test/checkin.test.mjs test/offline.test.mjs test/strings.test.mjs",
+    "test": "node --test test/model.test.mjs test/estimate.test.mjs test/plan.test.mjs test/checkin.test.mjs test/offline.test.mjs test/sensor.test.mjs test/strings.test.mjs",
     "dev": "python -c \"import http.server as h;H=type('H',(h.SimpleHTTPRequestHandler,),{'end_headers':lambda s:(s.send_header('Cache-Control','no-store'),h.SimpleHTTPRequestHandler.end_headers(s))});print('ColdClock dev server: http://localhost:8000/  (landing page)');h.ThreadingHTTPServer(('127.0.0.1',8000),H).serve_forever()\""
   }
 }

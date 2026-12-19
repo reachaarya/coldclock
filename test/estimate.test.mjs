@@ -47,6 +47,13 @@ test("one reading at least 1 h after the outage -> fittedOne", () => {
   assert.ok(Math.abs(r.tau - 45) < 0.5);
 });
 
+test("two readings less than 30 min apart still learn from the latest one (fittedOne)", () => {
+  const T = (h) => 20 + 48 * Math.exp(-h / 45);
+  const r = estimate(base({ measured: [{ t: NOW - H, tempF: T(2) }, { t: NOW - 50 * 60, tempF: T(2 + 10 / 60) }] }));
+  assert.equal(r.tauSource, "fittedOne");
+  assert.ok(Math.abs(r.tau - 45) < 1, `tau ${r.tau}`);
+});
+
 test("a fresh reading (within 20 min) is used as inside now", () => {
   const r = estimate(base({ measured: [{ t: NOW - 10 * 60, tempF: 63.5 }] }));
   assert.equal(r.nowSource, "measured");

@@ -162,6 +162,7 @@
             <p class="visually-hidden" id="cd-live" aria-live="polite"></p>
             <div class="cd-lines" id="cd-lines"></div>
             <p class="notice notice-night" id="cd-offline" hidden></p>
+            <p class="notice notice-night" id="sim-banner" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="sensor.simClock">Demo clock: 1 second = 10 minutes.</span></p>
             <div id="cd-alerts"></div>
             <div class="cd-error btn-row" id="cd-error" hidden>
               <button class="btn btn-amber" id="retry-btn" type="button" data-i18n="dash.retry">Try again</button>
@@ -222,7 +223,17 @@
               <p class="error-text" id="rd-err" hidden></p>
               <p class="notice" id="rd-warm" hidden></p>
               <p class="learned" id="rd-learned" aria-live="polite"></p>
-              <ul class="readings" id="rd-list" aria-label="Your readings" data-i18n-aria="rd.list"></ul>
+              <div id="rd-list"></div>
+              <div class="sensor">
+                <div class="btn-row">
+                  <button class="btn btn-secondary" id="sensor-connect" type="button" hidden data-i18n="sensor.connect">Connect a USB sensor</button>
+                  <button class="btn btn-secondary" id="sensor-stop" type="button" hidden data-i18n="sensor.disconnect">Disconnect sensor</button>
+                  <button class="btn btn-secondary" id="sim-btn" type="button" hidden data-i18n="sensor.simulate">Simulate a sensor (demo)</button>
+                  <button class="btn btn-secondary" id="sim-reset" type="button" hidden data-i18n="sensor.reset">Reset demo</button>
+                </div>
+                <p class="help" id="sensor-help" hidden data-i18n="sensor.unsupported">USB sensors need Chrome or Edge on a computer. You can still type readings.</p>
+                <p class="sensor-status" id="sensor-status" aria-live="polite" hidden></p>
+              </div>
             </div>
           </section>
 

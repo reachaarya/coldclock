@@ -8,6 +8,9 @@
 // app.html?demo=1 shows the dashboard with the made-up Plano freeze from js/demo.js and never
 // calls any API, so it works with no internet.
 //
+// "Make it more accurate" also takes readings from a USB sensor, and the demo can play a
+// simulated sensor at 1 second = 10 minutes (js/sensor.js).
+//
 // Everything the person sees comes from js/strings (English / Spanish). Text from outside
 // services (place names, weather alerts) is always inserted as plain text, never as HTML.
 
@@ -21,12 +24,15 @@ import { coldAlerts } from "./alerts.js";
 import { renderChart } from "./chart.js";
 import { buildPlan, groupPlan } from "./plan.js";
 import { checkinMessage, smsLink, buildIcs } from "./checkin.js";
+import { HOME_PRESETS } from "./model.js";
+import { SIM, connectSerial, shouldStore, simulatedReading } from "./sensor.js";
 
 const H = 3600;
 const root = document.documentElement;
 root.classList.add("js");
 const $ = (id) => document.getElementById(id);
-const nowS = () => Math.floor(Date.now() / 1000);
+let clockOffset = 0; // seconds added to the clock by the demo's sped-up simulation
+const nowS = () => Math.floor(Date.now() / 1000) + clockOffset;
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("lite");
 const DEMO = new URLSearchParams(location.search).get("demo") === "1";
 
@@ -789,10 +795,12 @@ function renderReadings(r) {
   warm.hidden = !(latest && latest.tempF > s.setpointF);
   if (!warm.hidden) { warm.innerHTML = svg(ICON.warning); warm.append(el("span", "", t("rd.warm"))); }
 
-  const sig = getLang() + JSON.stringify(list.map((x) => [x.t, x.tempF, formatClock(x.t, now)]));
+  renderSensor();
+  const sig = getLang() + JSON.stringify(list.map((x) => [x.t, x.tempF, x.source, formatClock(x.t, now)]));
   if (sig === rdSig) return;
   rdSig = sig;
-  $("rd-list").replaceChildren(...list.map((x) => {
+  // newest first; a sensor adds one every 5 minutes, so only the latest 5 are shown until asked
+  const items = list.slice().reverse().map((x) => {
     const li = el("li");
     const time = formatClock(x.t, now);
     const btn = el("button", "", "\u00d7");
@@ -804,10 +812,109 @@ function renderReadings(r) {
       renderDash({ chart: true });
       $("rd-input").focus();
     });
-    li.append(el("span", "num", time), el("span", "num", `${x.tempF.toFixed(1)}°F`), btn);
+    const when = el("span", "num", time);
+    if (x.source === "sensor") when.append(" ", el("span", "rd-src", t("rd.sensor")));
+    li.append(when, el("span", "num", `${x.tempF.toFixed(1)}°F`), btn);
     return li;
-  }));
+  });
+  const list5 = el("ul", "readings");
+  list5.setAttribute("aria-label", t("rd.list"));
+  list5.append(...items.slice(0, 5));
+  const box = $("rd-list");
+  const wasOpen = Boolean(box.querySelector("details")?.open);
+  box.replaceChildren(list5);
+  if (items.length > 5) {
+    const more = el("details", "rd-more");
+    more.open = wasOpen;
+    const rest = el("ul", "readings");
+    rest.append(...items.slice(5));
+    more.append(el("summary", "", t("rd.showAll", { n: items.length })), rest);
+    box.append(more);
+  }
 }
+
+/* ================= USB sensor, and the demo's simulated sensor (js/sensor.js) ================= */
+let sensor = null;      // { disconnect } while a board is connected
+let sensorState = null; // what the status line says: { kind, tempF, t }
+let sim = null;         // { step, timer, done } while the demo simulation runs
+
+function renderSensor() {
+  const serial = "serial" in navigator;
+  $("sensor-connect").hidden = !serial || Boolean(sensor) || Boolean(sim);
+  $("sensor-stop").hidden = !sensor;
+  $("sensor-help").hidden = serial;
+  $("sim-btn").hidden = !dash?.demo || Boolean(sim);
+  $("sim-reset").hidden = !sim?.done;
+  $("sim-banner").hidden = !sim || sim.done;
+  const s = sensorState;
+  const status = $("sensor-status");
+  status.hidden = !s;
+  if (!s) return;
+  const text = s.kind === "live" ? t("sensor.live", { temp: s.tempF.toFixed(1), time: formatClock(s.t, nowS()) }) : t(`sensor.${s.kind}`);
+  // screen readers hear "connected" or "unplugged", but not a new number every 10 seconds
+  status.setAttribute("aria-live", s.kind === "live" ? "off" : "polite");
+  if (status.textContent !== text) status.textContent = text;
+}
+
+function addSensorReading(tempF, t) {
+  sensorState = { kind: "live", tempF, t };
+  if (dash?.setup.mode === "outage" && shouldStore(getReadings(), t)) {
+    setReadings([...getReadings(), { t, tempF, source: "sensor" }]);
+    rdSig = "";
+    renderDash({ chart: true });
+  }
+  renderSensor();
+}
+
+$("sensor-connect").addEventListener("click", async () => {
+  try {
+    sensor = await connectSerial({
+      onReading: (tempF) => addSensorReading(tempF, nowS()),
+      onNoSensor: () => { sensorState = { kind: "noProbe" }; renderSensor(); },
+      onClosed: (byUser) => {
+        const hadFocus = document.activeElement === $("sensor-stop");
+        sensor = null;
+        sensorState = byUser ? null : { kind: "unplugged" };
+        renderSensor();
+        if (hadFocus || byUser) $("sensor-connect").focus();
+      },
+    });
+    sensorState = { kind: "waiting" };
+    renderSensor();
+    $("sensor-stop").focus(); // the button that was pressed is now hidden
+  } catch (e) {
+    if (e?.name !== "NotFoundError") { sensorState = { kind: "failed" }; renderSensor(); } // NotFoundError: the picker was closed
+  }
+});
+$("sensor-stop").addEventListener("click", () => sensor?.disconnect());
+
+// Demo: a house that cools faster than its preset, played at 1 second = 10 minutes for 36 seconds.
+$("sim-btn").addEventListener("click", () => {
+  if (!dash?.demo || sim) return;
+  const s = dash.setup;
+  const house = { startTempF: s.setpointF, startT: s.outageStart, tauPreset: HOME_PRESETS[s.homeType], outdoor: dash.series };
+  sim = { step: 0, done: false };
+  sensorState = null;
+  renderSensor();
+  $("main").focus({ preventScroll: true }); // the button that was pressed is now hidden
+  scrollTo({ top: 0, behavior: reduceMotion() ? "instant" : "smooth" }); // watch the countdown move
+  sim.timer = setInterval(() => {
+    sim.step += 1;
+    clockOffset += SIM.stepS - 1; // plus the real second that passed = 10 minutes
+    const t = nowS();
+    const tempF = simulatedReading({ ...house, t });
+    setReadings([...getReadings(), { t, tempF, source: "sensor" }]);
+    sensorState = { kind: "live", tempF, t };
+    if (sim.step >= SIM.steps) {
+      clearInterval(sim.timer);
+      sim.done = true;
+      sensorState = { kind: "simDone" };
+    }
+    rdSig = "";
+    renderDash({ chart: true });
+  }, 1000);
+});
+$("sim-reset").addEventListener("click", () => location.reload());
 
 /* ================= "I'm OK" check-ins (text from js/checkin.js) ================= */
 const chk = { name: $("chk-name"), phone: $("chk-phone"), every: $("chk-every") };

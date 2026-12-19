@@ -112,7 +112,10 @@ export function estimate(input) {
     if (R.length >= 2 && last.t - R[0].t >= 30 * 60) {
       const fit = fitTau([anchor, ...R], avgOut);
       if (fit !== null) { tau = fit; tauSource = "fittedMany"; }
-    } else if (R.length === 1 && last.t - anchor.t >= H && anchor.tempF - last.tempF >= 1) {
+    }
+    // One reading, or several that don't span 30 minutes yet: learn from the latest one alone
+    // (otherwise a second reading 10 minutes later would throw away what the first one taught).
+    if (tauSource === "preset" && last.t - anchor.t >= H && anchor.tempF - last.tempF >= 1) {
       const fit = fitTau([anchor, last], avgOut);
       if (fit !== null) { tau = fit; tauSource = "fittedOne"; }
     }
